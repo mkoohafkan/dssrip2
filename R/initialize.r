@@ -37,7 +37,9 @@ dss_require = function(dss_home = getOption("dss.lib")) {
 #'   successfully and `FALSE` otherwise.
 #'
 #' @details Loading the library does not open a DSS file. The C library stays
-#'   loaded for the lifetime of the R session.
+#'   loaded for the lifetime of the R session. After loading it,
+#'   `dss_connect()` applies the global message level from the
+#'   `dss.messagelevel` option, defaulting to `2`.
 #'
 #' @seealso [dss_install_libs()]
 #' @rdname dss_connect
@@ -67,23 +69,24 @@ dss_connect = function(dss_home = getOption("dss.lib")) {
       stop("A different HEC-DSS C library is already loaded from ",
         current_path, ". Restart R to switch libraries.", call. = FALSE)
     }
-    return(invisible())
+  } else {
+    dll_info = dss_find_loaded_library(library_path)
+    if (is.null(dll_info)) {
+      dll_info = tryCatch(
+        dyn.load(library_path, local = TRUE, now = TRUE,
+          DLLpath = dirname(library_path)),
+        error = function(e) {
+          stop("Could not load HEC-DSS C library at ", library_path,
+            ": ", conditionMessage(e), call. = FALSE)
+        }
+      )
+    }
+
+    assign("DSS_LIBRARY_PATH", library_path, hecCLibraryConnectionDB)
+    assign("DSS_LIBRARY", dll_info, hecCLibraryConnectionDB)
   }
 
-  dll_info = dss_find_loaded_library(library_path)
-  if (is.null(dll_info)) {
-    dll_info = tryCatch(
-      dyn.load(library_path, local = TRUE, now = TRUE,
-        DLLpath = dirname(library_path)),
-      error = function(e) {
-        stop("Could not load HEC-DSS C library at ", library_path,
-          ": ", conditionMessage(e), call. = FALSE)
-      }
-    )
-  }
-
-  assign("DSS_LIBRARY_PATH", library_path, hecCLibraryConnectionDB)
-  assign("DSS_LIBRARY", dll_info, hecCLibraryConnectionDB)
+  dss_message_level(getOption("dss.messagelevel", 2L))
   invisible()
 }
 
@@ -100,6 +103,41 @@ dss_lib_api_version = function() {
   dss_file_api_version_cpp(dss_lib_symbol("hec_dss_api_version"))
 }
 
+#' Set DSS Message Level
+#'
+#' Set the global message verbosity of the loaded HEC-DSS library.
+#'
+#' @param message_level An integer from 0 to 15.
+#' @return Invisibly returns `TRUE` when the message level is set.
+#' @details The HEC-DSS compatibility setting maps values 0 to 15 onto
+#'   message levels: 0 suppresses all messages (not guaranteed and
+#'   discouraged), 1 shows critical errors, 2-3 produce terse output, 4 is
+#'   the general/default level, 5-10 enable user diagnostics, 11-12 enable
+#'   internal diagnostics, and 13-15 enable full internal diagnostics.
+#'   The setting is global to the loaded library and remains in effect for
+#'   subsequent DSS operations; it does not need to be reapplied per call.
+#'   `dss_connect()` applies the `dss.messagelevel` option, defaulting to 2.
+#' @export
+dss_message_level = function(message_level) {
+  if (!is.numeric(message_level) || is.complex(message_level) ||
+      length(message_level) != 1L ||
+      is.na(message_level) || !is.finite(message_level) ||
+      message_level != trunc(message_level) ||
+      message_level < 0 || message_level > 15) {
+    stop("'message_level' must be a whole number between 0 and 15.",
+      call. = FALSE)
+  }
+
+  status = dss_file_set_message_level_cpp(
+    as.integer(message_level),
+    dss_lib_symbol("hec_dss_set_value")
+  )
+  if (status != 0L) {
+    stop("Could not set DSS message level (HEC-DSS status ", status, ").",
+      call. = FALSE)
+  }
+  invisible(TRUE)
+}
 
 dss_find_loaded_library = function(library_path) {
   dlls = getLoadedDLLs()

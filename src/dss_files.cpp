@@ -8,6 +8,7 @@
 typedef struct dss_file dss_file;
 
 typedef const char *(*dss_api_version_fn)();
+typedef int (*dss_set_value_fn)(const char *, int);
 typedef int (*dss_open_fn)(const char *, dss_file **);
 typedef int (*dss_close_fn)(dss_file *);
 typedef int (*dss_squeeze_fn)(const char *);
@@ -108,6 +109,15 @@ cpp11::writable::strings dss_file_api_version_cpp(
   cpp11::writable::strings result(1);
   result[0] = version;
   return result;
+}
+
+[[cpp11::register]]
+int dss_file_set_message_level_cpp(int message_level,
+                                   cpp11::sexp set_value_symbol) {
+  dss_set_value_fn set_value_fn =
+      reinterpret_cast<dss_set_value_fn>(
+          dss_symbol_address(set_value_symbol, "hec_dss_set_value"));
+  return set_value_fn("mlvl", message_level);
 }
 
 static const char *dss_filename(cpp11::strings filename) {

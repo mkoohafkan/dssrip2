@@ -20,6 +20,10 @@ dss_file_api_version_cpp <- function(version_symbol) {
   .Call(`_dssrip2_dss_file_api_version_cpp`, version_symbol)
 }
 
+dss_file_set_message_level_cpp <- function(message_level, set_value_symbol) {
+  .Call(`_dssrip2_dss_file_set_message_level_cpp`, message_level, set_value_symbol)
+}
+
 dss_file_open_cpp <- function(filename, open_symbol, close_symbol) {
   .Call(`_dssrip2_dss_file_open_cpp`, filename, open_symbol, close_symbol)
 }

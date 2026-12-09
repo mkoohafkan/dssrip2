@@ -41,6 +41,13 @@ extern "C" SEXP _dssrip2_dss_file_api_version_cpp(SEXP version_symbol) {
   END_CPP11
 }
 // dss_files.cpp
+int dss_file_set_message_level_cpp(int message_level, cpp11::sexp set_value_symbol);
+extern "C" SEXP _dssrip2_dss_file_set_message_level_cpp(SEXP message_level, SEXP set_value_symbol) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(dss_file_set_message_level_cpp(cpp11::as_cpp<cpp11::decay_t<int>>(message_level), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(set_value_symbol)));
+  END_CPP11
+}
+// dss_files.cpp
 cpp11::sexp dss_file_open_cpp(cpp11::strings filename, cpp11::sexp open_symbol, cpp11::sexp close_symbol);
 extern "C" SEXP _dssrip2_dss_file_open_cpp(SEXP filename, SEXP open_symbol, SEXP close_symbol) {
   BEGIN_CPP11
@@ -147,6 +154,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dssrip2_dss_file_open_cpp",                            (DL_FUNC) &_dssrip2_dss_file_open_cpp,                             3},
     {"_dssrip2_dss_file_pd_retrieve_cpp",                     (DL_FUNC) &_dssrip2_dss_file_pd_retrieve_cpp,                      4},
     {"_dssrip2_dss_file_pd_store_cpp",                        (DL_FUNC) &_dssrip2_dss_file_pd_store_cpp,                        12},
+    {"_dssrip2_dss_file_set_message_level_cpp",               (DL_FUNC) &_dssrip2_dss_file_set_message_level_cpp,                2},
     {"_dssrip2_dss_file_squeeze_cpp",                         (DL_FUNC) &_dssrip2_dss_file_squeeze_cpp,                          2},
     {"_dssrip2_dss_file_ts_range_cpp",                        (DL_FUNC) &_dssrip2_dss_file_ts_range_cpp,                         4},
     {"_dssrip2_dss_file_ts_retrieve_cpp",                     (DL_FUNC) &_dssrip2_dss_file_ts_retrieve_cpp,                      9},
