@@ -58,6 +58,19 @@ options(dss.lib = file.path(path.expand("~"), "hecdss"))
 dss_connect()
 ```
 
+To load the native library automatically when attaching `dssrip2`, set
+`dss.autoconnect` in `.Rprofile`:
+
+
+``` r
+options(dss.autoconnect = TRUE)
+```
+
+Automatic connection checks the configured `dss.lib` directory, or the
+default installation directory if `dss.lib` is unset. If the library is not
+found, the package still attaches and prints a startup message; it does not
+download the library automatically.
+
 The library remains loaded for the lifetime of the R session. Restart R to
 switch to a different native library.
 

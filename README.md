@@ -32,7 +32,7 @@ library(dssrip2)
 
 dss_install_libs()
 dss_connect()
-dss_lib_api_version()
+dss_api_version()
 ```
 
 By default, the library is installed under the user's local application
@@ -51,10 +51,20 @@ To reuse a custom location in later sessions, set `dss.lib` in `.Rprofile`:
 options(dss.lib = file.path(path.expand("~"), "hecdss"))
 ```
 
-Then call `dss_connect()` after loading `dssrip2` in each R session. The
-native library remains loaded until R exits; restart R to switch libraries.
-This package uses the native C API and does not require Java or HEC-DSSVue
-to be installed.
+Then call `dss_connect()` after loading `dssrip2` in each R session. To
+connect automatically when attaching the package, set `dss.autoconnect` in
+`.Rprofile`:
+
+```r
+options(dss.autoconnect = TRUE)
+```
+
+Automatic connection checks the configured `dss.lib` directory, or the
+default installation directory if `dss.lib` is unset. If the library is not
+there, `dssrip2` still attaches and prints a startup message; it does not
+download the library automatically. The native library remains loaded until
+R exits; restart R to switch libraries. This package uses the native C API
+and does not require Java or HEC-DSSVue to be installed.
 
 ### Message verbosity
 

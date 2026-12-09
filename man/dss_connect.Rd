@@ -29,7 +29,12 @@ Load the HEC-DSS C library into the current R session.
 Loading the library does not open a DSS file. The C library stays
 loaded for the lifetime of the R session. After loading it,
 \code{dss_connect()} applies the global message level from the
-\code{dss.messagelevel} option, defaulting to \code{2}.
+\code{dss.messagelevel} option, defaulting to \code{2}. Set
+\code{options(dss.autoconnect = TRUE)} before attaching the package to load an
+installed library automatically. The configured \code{dss.lib} directory is
+used when set; otherwise the default installation directory is checked.
+If the library is not found, the package still attaches and prints a
+startup message. This option does not download the library.
 }
 \seealso{
 \code{\link[=dss_install_libs]{dss_install_libs()}}

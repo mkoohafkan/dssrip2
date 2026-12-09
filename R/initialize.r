@@ -39,7 +39,12 @@ dss_require = function(dss_home = getOption("dss.lib")) {
 #' @details Loading the library does not open a DSS file. The C library stays
 #'   loaded for the lifetime of the R session. After loading it,
 #'   `dss_connect()` applies the global message level from the
-#'   `dss.messagelevel` option, defaulting to `2`.
+#'   `dss.messagelevel` option, defaulting to `2`. Set
+#'   `options(dss.autoconnect = TRUE)` before attaching the package to load an
+#'   installed library automatically. The configured `dss.lib` directory is
+#'   used when set; otherwise the default installation directory is checked.
+#'   If the library is not found, the package still attaches and prints a
+#'   startup message. This option does not download the library.
 #'
 #' @seealso [dss_install_libs()]
 #' @rdname dss_connect
