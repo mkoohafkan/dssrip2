@@ -2,7 +2,7 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^vignettes/_quickstart.rmd$
-^build_vignettes.r$
+^vignettes/_build_vignettes.r$
 ^\.github$
 ^_pkgdown\.yml$
 ^docs$
