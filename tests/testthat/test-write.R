@@ -10,11 +10,11 @@ test_that("time series writing works", {
       as.POSIXct("2021-01-05", tz = "Etc/GMT+0"), by = "1 day"),
     flow = c(10, 12, NA, 13, 10) * 1000
   )
-  attr(d, "dss_attributes") = list(type = "PER-AVER", units = "cfs")
+  d = dss_add_attributes(d, list(type = "PER-AVER", units = "cfs"))
   path = "/Fake Creek/Fake Town/FLOW//1DAY/FAKE/"
 
   # error when file does not exist
-  expect_error(dss_write(d, tempfile(fileext = ".dss"), path1))
+  expect_error(dss_write(d, tempfile(fileext = ".dss"), path))
   
   expect_true(dss_write(d, tf, path))
   expect_identical(dss_read(tf, path), d)
@@ -30,12 +30,26 @@ test_that("time series writing works", {
     expect_identical(dss_read(tf, path2), d)
   }
 
+  irregular = data.frame(
+    datetime = as.POSIXct(
+      c("2021-01-01 00:00:00", "2021-01-02 01:00:00",
+        "2021-01-04 00:00:00"),
+      tz = "Etc/GMT+0"
+    ),
+    flow = c(10, 12, 13) * 1000
+  )
+  irregular = dss_add_attributes(
+    irregular, list(type = "INST-VAL", units = "cfs")
+  )
+  irregular_path = "/Fake Creek/Fake Town/FLOW//IR-DAY/IRREGULAR/"
+  expect_true(dss_write(irregular, tf, irregular_path))
+  expect_identical(dss_read(tf, irregular_path), irregular)
 
   # catch unordered timeseries (submitted by Rachael Marzion)
   d3 = data.frame(datetime = as.POSIXct(c(1230811200, 1230813000,
         1230771600, 1230773400, 1230775200, 1230777000), tz = "GMT"),
     elev = c(106.9, 106.95, 107.05, 107.1, 107.15, 107.25))
-  attr(d3, "dss_attributes") = list(type = "INST-VAL", units = "ft")
+  d3 = dss_add_attributes(d3, list(type = "INST-VAL", units = "ft"))
   path3 = "/DCR Ops Data/Boston, MA/ELEV//30MIN/Basin Elev (ft MDC)/"
   expect_error(dss_write(d3, tf, path3))
 
@@ -43,10 +57,12 @@ test_that("time series writing works", {
   d4 = data.frame(datetime = as.POSIXct(c(1230811200, 1230813000,
         1230814800, 1230814800, 1230816600, 1230818400), tz = "GMT"),
     elev = c(106.9, 106.95, 107.05, 107.1, 107.15, 107.25))
-  attr(d4, "dss_attributes") = list(type = "INST-VAL", units = "ft")
+  d4 = dss_add_attributes(d4, list(type = "INST-VAL", units = "ft"))
   path4 = "/DCR Ops Data/Boston, MA/ELEV//30MIN/Basin Elev (ft MDC)/"
   expect_error(dss_write(d4, tf, path4))
 
+  d5 = d[c(1, 3), ]
+  expect_error(dss_write(d5, tf, path), "do not match the DSS interval")
 
 
 })
@@ -59,8 +75,8 @@ test_that("paired data writing works", {
 
   d = data.frame(flow = c(10, 12, 14, 13, 10) * 1000,
     stage = c(17.1, 17.3, 17.6, 17.4, 17.2))
-  attr(d, "dss_attributes") = list(xtype = "UNT", ytype = "UNT",
-    xunits = "cfs", yunits = "stage")
+  d = dss_add_attributes(d, list(xtype = "UNT", ytype = "UNT",
+    xunits = "cfs", yunits = "stage"))
   path = "/Fake Creek/Fake Town/FLOW-STAGE///FAKE/"
 
   expect_true(dss_write(d, tf, path))
@@ -75,8 +91,8 @@ test_that("paired data writing works", {
     foo = c(17.1, 17.2, 17.3, 17.4, 17.6),
     bar = c(13.7, 13.8, 13.8, 13.9, 14.1),
     baz = c(10.36, 10.3, 10.4, 10.4, 10.0))
-  attr(d2, "dss_attributes") = list(xunits = "cfs", yunits = "feet",
-    xtype = "UNT", ytype = "UNT")
+  d2 = dss_add_attributes(d2, list(xunits = "cfs", yunits = "feet",
+    xtype = "UNT", ytype = "UNT"))
   path2 = "/Fake Creek/Fake Town/FLOW-STAGE///FAKE2/"
 
   expect_true(dss_write(d2, tf, path2))
@@ -100,8 +116,8 @@ test_that("paired data writing works", {
   # test for duplicate x-ordinate
   d4 = data.frame(flow = c(10, 12, 12, 13, 10) * 1000,
     stage = c(17.1, 17.3, 17.6, 17.4, 17.2))
-  attr(d4, "dss_attributes") = list(xunits = "cfs", yunits = "feet",
-    xtype = "UNT", ytype = "UNT")
+  d4 = dss_add_attributes(d4, list(xunits = "cfs", yunits = "feet",
+    xtype = "UNT", ytype = "UNT"))
   path4 = "/Fake Creek/Fake Town/FLOW-STAGE///FAKE4/"
 
   expect_true(dss_write(d4, tf, path4))
@@ -111,8 +127,8 @@ test_that("paired data writing works", {
 })
 
 
-test_that("grid data writing works", {
-  skip("not implemented")
+test_that("grid data writing is not implemented", {
+  skip("Grid writing is not implemented.")
 })
 
 
@@ -123,7 +139,7 @@ test_that("deleting records works", {
       as.POSIXct("2021-01-05", tz = "Etc/GMT+0"), by = "1 day"),
     flow = c(10, 12, NA, 13, 10) * 1000
   )
-  attr(d, "dss_attributes") = list("type" = "PER-AVER", units = "cfs")
+  d = dss_add_attributes(d, list(type = "PER-AVER", units = "cfs"))
 
   tf = tempfile(fileext = ".dss")
   dss_create(tf)

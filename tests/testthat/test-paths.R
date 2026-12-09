@@ -1,10 +1,12 @@
-test_that("path list works", {
-  skip_if_no_dss()
+test_that("native DSS catalog retrieval works", {
+  skip_on_cran()
+  if (!dss_require()) {
+    skip("Could not connect to the HEC-DSS C library")
+  }
 
   on.exit(dss_close_all(), add = TRUE)
 
   exfile = system.file("extdata/example.dss", package = "dssrip2")
-
   all_paths = dss_catalog(exfile, pattern = "*", condensed = FALSE)
   all_paths_c = dss_catalog(exfile, pattern = "*", condensed = TRUE)
   paths1 = dss_catalog(exfile, pattern = "^/BRANDYWINE CREEK/.*/$",
@@ -16,11 +18,11 @@ test_that("path list works", {
   paths2_c = dss_catalog(exfile, pattern = "^/.*/.*/.*/.*/IR-CENTURY/.*$",
     condensed = TRUE)
 
-  expect_identical(length(all_paths), 74L)
-  expect_identical(length(all_paths_c), 5L)
+  expect_identical(length(all_paths), 75L)
+  expect_identical(length(all_paths_c), 6L)
 
-  expect_identical(length(paths1), 74L)
-  expect_identical(length(paths1_c), 5L)
+  expect_identical(length(paths1), 75L)
+  expect_identical(length(paths1_c), 6L)
   expect_identical(all(paths1 %in% all_paths), TRUE)
   expect_identical(all(paths1 %in% all_paths_c), FALSE)
   expect_identical(all(paths1_c %in% all_paths_c), TRUE)
@@ -51,6 +53,15 @@ test_that("path parts works", {
   expect_identical(parts[["E"]], "1DAY")
   expect_identical(parts[["F"]], "USGS")
   expect_error(dss_parts_split("/hg/d"))
+  expect_error(dss_parts_split(NA_character_))
+
+  condensed = dss_condense_catalog(c(
+    "/A/B/C/01JAN2012/1DAY/X/",
+    "/A/B/C/02JAN2012/1DAY/X/",
+    "/A/B/C//1MONTH/X/"
+  ))
+  expect_identical(condensed,
+    c("/A/B/C/*/1DAY/X/", "/A/B/C//1MONTH/X/"))
 
   new_path = dss_parts_replace(path, list(B = "DE", D = ""))
   expect_identical(new_path, "/BRANDYWINE CREEK/DE/FLOW//1DAY/USGS/")

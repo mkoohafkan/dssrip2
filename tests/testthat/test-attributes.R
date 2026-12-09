@@ -1,29 +1,64 @@
-test_that("attribute setting works", {
+skip_if_no_dss()
 
-  # time series
-  d = data.frame(
-    datetime = seq(as.POSIXct("2021-01-01", tz = "Etc/GMT+0"),
-      as.POSIXct("2021-01-05", tz = "Etc/GMT+0"), by = "1 day"),
-    flow = c(10, 12, NA, 13, 10) * 1000
+test_that("DSS metadata can be added to time-series and paired data", {
+  ts <- data.frame(
+    datetime = as.POSIXct("2021-01-01", tz = "Etc/GMT+0"),
+    flow = 10
   )
-  
-  expect_error(dss_add_attributes(d, list()))
+  expect_error(dss_add_attributes(ts), "Missing required attributes")
 
-  dattr = list(type = "PER-AVER", units = "cfs")
-  d2 = dss_add_attributes(d, dattr)
-  expect_equal(dss_attributes(d2), dattr)
-  expect_error(dss_add_attributes(d2, list(foo = "bar")))
+  ts_attributes <- list(type = "PER-AVER", units = "cfs")
+  ts_with_attributes <- dss_add_attributes(ts, ts_attributes)
+  expect_identical(dss_attributes(ts_with_attributes), ts_attributes)
+  expect_error(
+    dss_add_attributes(ts_with_attributes, list(foo = "bar")),
+    "Unrecognized attributes"
+  )
 
-  # paired data
-  d3 = data.frame(flow = c(10, 12, 14, 13, 10) * 1000,
-    stage = c(17.1, 17.3, 17.6, 17.4, 17.2))
-  dattr3 = list(xtype = "UNT", ytype = "UNT",
-    xunits = "cfs", yunits = "stage")
+  paired <- data.frame(flow = 10, stage = 1.5)
+  paired_attributes <- list(
+    xtype = "UNT",
+    ytype = "UNT",
+    xunits = "cfs",
+    yunits = "feet"
+  )
+  expect_error(dss_add_attributes(paired), "Missing required attributes")
+  paired_with_attributes <- dss_add_attributes(paired, paired_attributes)
+  expect_identical(dss_attributes(paired_with_attributes), paired_attributes)
+})
 
-  expect_error(dss_add_attributes(d, list()))
+test_that("time-series reads retain native DSS attributes", {
+  on.exit(dss_close_all(), add = TRUE)
+  exfile <- system.file("extdata/example.dss", package = "dssrip2")
+  path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01JAN2012/1DAY/USGS/"
 
-  d4 = dss_add_attributes(d, dattr)
-  expect_equal(dss_attributes(d2), dattr)
-  expect_error(dss_add_attributes(d2, list(foo = "bar")))
+  result <- dss_read(exfile, path)
 
+  expect_identical(
+    attr(result, "dss_attributes"),
+    list(type = "PER-AVER", units = "cfs")
+  )
+})
+
+test_that("paired-data reads retain native DSS attributes", {
+  on.exit(dss_close_all(), add = TRUE)
+  exfile <- system.file("extdata/example.dss", package = "dssrip2")
+  path <- paste0(
+    "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW-STAGE///",
+    "GENERATED DATA PAIRS/"
+  )
+
+  result <- dss_read(exfile, path)
+
+  expect_identical(
+    attr(result, "dss_attributes"),
+    list(
+      xparameter = "FLOW",
+      yparameter = "STAGE",
+      xtype = "UNT",
+      ytype = "UNT",
+      xunits = "cfs",
+      yunits = "feet"
+    )
+  )
 })

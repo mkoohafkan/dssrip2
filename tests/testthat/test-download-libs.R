@@ -1,0 +1,34 @@
+test_that("dss_install_libs rejects libraries outside this package's ABI set", {
+  skip_if_not_installed("httr")
+  skip_if_not_installed("digest")
+
+  expect_error(
+    dss_install_libs(
+      install_path = tempfile("dssrip2-unsupported-heclib-"),
+      version = "7-IQ-12"
+    ),
+    "not supported by this dssrip2 version"
+  )
+})
+
+test_that("dss_install_libs downloads the native library", {
+  skip_on_cran()
+  skip_if_not_installed("httr")
+  skip_if_not_installed("digest")
+  skip_if_offline(host = "www.hec.usace.army.mil")
+
+  install_dir <- tempfile("dssrip2-hecdss-")
+  on.exit(unlink(install_dir, recursive = TRUE), add = TRUE)
+
+  installed <- dss_install_libs(install_dir)
+
+  expect_identical(
+    installed,
+    normalizePath(install_dir, winslash = "/", mustWork = TRUE)
+  )
+  expect_true(file.exists(file.path(install_dir, dss_lib_platform()$library)))
+  expect_error(
+    dss_install_libs(install_dir, overwrite = FALSE),
+    "already exists"
+  )
+})
