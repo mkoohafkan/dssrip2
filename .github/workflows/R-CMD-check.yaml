@@ -47,7 +47,7 @@ jobs:
 
       - name: Set up dssrip2 lib directory
         run: |
-          echo ::group:: Create lib directory
+          echo ::group::Create lib directory
           if [ "$RUNNER_OS" == "Windows" ]; then
             mkdir -p ${{ env.APPDATA }}/dssrip2/hecdss
             echo "DSS_HOME_CI=${{ env.APPDATA }}/dssrip2" >> $GITHUB_ENV
@@ -75,7 +75,7 @@ jobs:
           unzip hecdss.zip
           rm hecdss.zip
           echo ::endgroup::
-        working-directory: ${{ env.DSS_HOME_CI }}/lib
+        working-directory: ${{ env.DSS_HOME_CI }}/hecdss
         shell: bash
 
       - uses: r-lib/actions/check-r-package@v2
