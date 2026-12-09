@@ -1,17 +1,19 @@
-# Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
-# Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+# .github/workflows/test-coverage.yaml
 on:
   push:
     branches: [main, master]
   pull_request:
 
-name: test-coverage.yaml
+name: test-coverage
 
 permissions: read-all
 
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
@@ -25,36 +27,63 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
-      - name: Test coverage
+      - name: Test coverage and generate reports
         run: |
-          cov <- covr::package_coverage(
-            quiet = FALSE,
-            clean = FALSE,
-            install_path = file.path(normalizePath(Sys.getenv("RUNNER_TEMP"), winslash = "/"), "package")
-          )
+          cov <- covr::package_coverage(quiet = FALSE)
           print(cov)
-          covr::to_cobertura(cov)
+
+          covr::to_cobertura(cov, filename = "cobertura.xml")
+          covr::badge(cov, "coverage.svg")
+          md <- covr::coverage_to_markdown(cov)
+          cat(
+            md,
+            file = Sys.getenv("GITHUB_STEP_SUMMARY"),
+            sep = "\n",
+            append = TRUE
+          )
+          writeLines(md, "coverage.md")
         shell: Rscript {0}
 
-      - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
-        with:
-          # Fail if error if not on PR, or if on PR and token is given
-          fail_ci_if_error: ${{ github.event_name != 'pull_request' || secrets.CODECOV_TOKEN }}
-          files: ./cobertura.xml
-          plugins: noop
-          disable_search: true
-          token: ${{ secrets.CODECOV_TOKEN }}
-
-      - name: Show testthat output
-        if: always()
+      - name: Show coverage summary
         run: |
-          ## --------------------------------------------------------------------
-          find '${{ runner.temp }}/package' -name 'testthat.Rout*' -exec cat '{}' \; || true
-        shell: bash
+          doc <- xml2::read_xml("cobertura.xml")
+          root <- xml2::xml_root(doc)
 
-      - name: Upload test results
-        if: failure()
-        uses: actions/upload-artifact@v7
+          rate <- as.numeric(xml2::xml_attr(root, "line-rate"))
+          covered <- xml2::xml_attr(root, "lines-covered")
+          valid <- xml2::xml_attr(root, "lines-valid")
+
+          if (is.na(rate) || is.na(covered) || is.na(valid)) {
+            stop("Could not read coverage attributes from cobertura.xml")
+          }
+
+          summary <- sprintf(
+            "### Coverage\n\n**Line coverage:** %.1f%% (%s of %s lines)\n",
+            100 * rate, covered, valid
+          )
+
+          cat(summary)
+          write(
+            summary,
+            file = Sys.getenv("GITHUB_STEP_SUMMARY"),
+            append = TRUE
+          )
+        shell: Rscript {0}
+
+      - name: Prepare coverage files
+        if: >-
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        run: |
+          mkdir -p coverage-publish
+          cp coverage.svg cobertura.xml coverage.md coverage-publish/
+
+      - name: Publish coverage files
+        if: >-
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          name: coverage-test-failures
-          path: ${{ runner.temp }}/package
+          branch: gh-test-coverage
+          folder: coverage-publish
+          clean: true
