@@ -61,7 +61,7 @@ jobs:
 
       - name: download lib dependencies
         run: |
-          echo ::group::Download javaHeclib
+          echo ::group::Download hecdss lib
           if [ "$RUNNER_OS" == "Linux" ]; then
             curl -fsS -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
           elif [ "$RUNNER_OS" == "Windows" ]; then
