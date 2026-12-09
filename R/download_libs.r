@@ -13,9 +13,10 @@
 #' @export
 dss_install_libs = function(install_path, version = "7-JA-9",
   overwrite = TRUE) {
-  if (!(requireNamespace("httr", quietly = TRUE) &&
+  if (!(requireNamespace("curl", quietly = TRUE) &&
+        requireNamespace("jsonlite", quietly = TRUE) &&
         requireNamespace("digest", quietly = TRUE))) {
-    stop("Packages 'httr' and 'digest' must be installed ",
+    stop("Packages 'curl', 'jsonlite', and 'digest' must be installed ",
       "in order to download HEC-DSS libraries.")
   }
 
@@ -59,9 +60,7 @@ dss_install_libs = function(install_path, version = "7-JA-9",
 
   archive = tempfile(fileext = ".zip")
   on.exit(unlink(archive), add = TRUE)
-  response = httr::GET(assets$downloadURL[1],
-    httr::write_disk(archive, overwrite = TRUE))
-  httr::stop_for_status(response)
+  curl_get(assets$downloadURL[1], path = archive)
 
   checksum = digest::digest(archive, algo = "sha1", file = TRUE)
   if (!identical(tolower(checksum),
@@ -77,6 +76,41 @@ dss_install_libs = function(install_path, version = "7-JA-9",
   }
 
   invisible(install_path)
+}
+
+#' Perform an HTTP GET Request
+#'
+#' Send an HTTP GET request, optionally adding query parameters or streaming
+#' the response body to a file.
+#'
+#' @param url Request URL.
+#' @param query Optional named list of query parameters.
+#' @param path Optional file path for streaming the response body to disk.
+#' @return A response returned by the `curl` package.
+#' @keywords internal
+curl_get = function(url, query = NULL, path = NULL) {
+  if (!is.null(query)) {
+    query_string = paste0(
+      vapply(names(query), curl::curl_escape, character(1)),
+      "=",
+      vapply(query, function(x) curl::curl_escape(as.character(x)),
+        character(1)),
+      collapse = "&"
+    )
+    separator = if (grepl("?", url, fixed = TRUE)) "&" else "?"
+    url = paste0(url, separator, query_string)
+  }
+
+  response = if (is.null(path)) {
+    curl::curl_fetch_memory(url)
+  } else {
+    curl::curl_fetch_disk(url, path)
+  }
+  if (response$status_code >= 400L) {
+    stop("HTTP request failed with status ", response$status_code, ": ",
+      url, call. = FALSE)
+  }
+  response
 }
 
 #' Query the HEC Nexus Asset Repository
@@ -107,18 +141,18 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
     maven.classifier = maven.classifier
   )
 
-  response = httr::GET(url, query = query_params)
-  httr::stop_for_status(response)
-  contents = httr::content(response, as = "parsed")
+  response = curl_get(url, query = query_params)
+  contents = jsonlite::fromJSON(rawToChar(response$content),
+    simplifyVector = FALSE)
   assets = contents$items
   continuation_token = contents$continuationToken
   while (!is.null(continuation_token)) {
-    response = httr::GET(
+    response = curl_get(
       url,
       query = c(query_params, list(continuationToken = continuation_token))
     )
-    httr::stop_for_status(response)
-    contents = httr::content(response, as = "parsed")
+    contents = jsonlite::fromJSON(rawToChar(response$content),
+      simplifyVector = FALSE)
     assets = append(assets, contents$items)
     continuation_token = contents$continuationToken
   }

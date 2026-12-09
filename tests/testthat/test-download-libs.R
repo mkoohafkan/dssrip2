@@ -1,5 +1,6 @@
 test_that("dss_install_libs rejects libraries outside this package's ABI set", {
-  skip_if_not_installed("httr")
+  skip_if_not_installed("curl")
+  skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
 
   expect_error(
@@ -13,7 +14,8 @@ test_that("dss_install_libs rejects libraries outside this package's ABI set", {
 
 test_that("dss_install_libs downloads the native library", {
   skip_on_cran()
-  skip_if_not_installed("httr")
+  skip_if_not_installed("curl")
+  skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
   skip_if_offline(host = "www.hec.usace.army.mil")
 

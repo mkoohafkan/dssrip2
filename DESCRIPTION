@@ -16,7 +16,6 @@ Depends:
     R (>= 3.6)
 Imports:
     terra (>= 1.5),
-    yaml (>= 2.3),
     lubridate (>= 1.9),
     utils
 LinkingTo:
@@ -26,7 +25,8 @@ Suggests:
     rmarkdown (>= 2.0),
     testthat (>= 3.0.0),
     tibble (>= 3.2),
-    httr (>= 1.4),
+    curl,
+    jsonlite,
     digest (>= 0.6)
 VignetteBuilder: knitr
 SystemRequirements: HEC-DSS C library (DSS 7)

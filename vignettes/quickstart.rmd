@@ -20,14 +20,14 @@ DSS 7 with HEC-DSSVue before using them.
 
 ## Install and load the native library
 
-Install the optional `httr` and `digest` packages before downloading the
-library. `dss_install_libs()` downloads the supported prebuilt library for
-the current platform, verifies its checksum, and extracts it to the default
-user library directory:
+Install the optional `curl`, `jsonlite`, and `digest` packages before
+downloading the library. `dss_install_libs()` downloads the supported
+prebuilt library for the current platform, verifies its checksum, and
+extracts it to the default user library directory:
 
 
 ``` r
-install.packages(c("httr", "digest"))
+install.packages(c("curl", "jsonlite", "digest"))
 dss_install_libs()
 ```
 

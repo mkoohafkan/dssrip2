@@ -23,11 +23,11 @@ remotes::install_github("mkoohafkan/dssrip2")
 ```
 
 The HEC-DSS native library is installed separately from the R package.
-Install `httr` and `digest` to use the library downloader, then download
-the supported library for your platform and load it into the R session:
+Install `curl`, `jsonlite`, and `digest` to use the library downloader, then
+download the supported library for your platform and load it into the R session:
 
 ```r
-install.packages(c("httr", "digest"))
+install.packages(c("curl", "jsonlite", "digest"))
 library(dssrip2)
 
 dss_install_libs()
