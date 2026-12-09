@@ -49,12 +49,12 @@ jobs:
         run: |
           echo ::group::Create lib directory
           if [ "$RUNNER_OS" == "Windows" ]; then
-            mkdir -p $USERPROFILE/AppData/Local/dssrip2/hecdss
-            echo "DSS_HOME_CI=$USERPROFILE/AppData/Local/dssrip2" >> $GITHUB_ENV
+            hecdss_dir=$USERPROFILE/AppData/Local/dssrip2/hecdss
           else
-            mkdir -p ./.dssrip2/hecdss
-            echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
+            hecdss_dir=${{ runner.temp }}/.dssrip2/hecdss
           fi
+          mkdir -p $hecdss_dir
+          echo "DSS_HOME_CI=$hecdss_dir" >> $GITHUB_ENV
           echo ::endgroup::
         working-directory: ${{ runner.temp }}
         shell: bash
@@ -63,11 +63,12 @@ jobs:
         run: |
           echo ::group::Download javaHeclib
           if [ "$RUNNER_OS" == "Linux" ]; then
-            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
+            curl -fsS -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
           elif [ "$RUNNER_OS" == "Windows" ]; then
-            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-win-x86_64/hecdss-${{ env.HECLIB_VERSION }}-win-x86_64.zip
+            curl -fsS -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-win-x86_64/hecdss-${{ env.HECLIB_VERSION }}-win-x86_64.zip
           elif [ "$RUNNER_OS" == "macOS" ]; then
-            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-macOS-x86_64/hecdss-${{ env.HECLIB_VERSION }}-macOS-x86_64.zip
+            echo "MacOS binaries for hecdss are not currently available."
+            exit 0
           else
             echo "$RUNNER_OS not supported"
             exit 1
@@ -75,7 +76,7 @@ jobs:
           unzip hecdss.zip
           rm hecdss.zip
           echo ::endgroup::
-        working-directory: ${{ env.DSS_HOME_CI }}/hecdss
+        working-directory: ${{ env.DSS_HOME_CI }}
         shell: bash
 
       - uses: r-lib/actions/check-r-package@v2
