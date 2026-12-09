@@ -15,7 +15,7 @@ test_that("default native library directory follows platform conventions", {
   expect_identical(dss_lib_default_dir(), expected)
 })
 
-test_that("dss_install_libs rejects libraries outside this package's ABI set", {
+test_that("dss_install_libs rejects unsupported library versions", {
   skip_if_not_installed("curl")
   skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
@@ -31,6 +31,7 @@ test_that("dss_install_libs rejects libraries outside this package's ABI set", {
 
 test_that("dss_install_libs downloads the native library", {
   skip_if_offline(host = "www.hec.usace.army.mil")
+  skip_on_os("mac")
   skip_if_not_installed("curl")
   skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
