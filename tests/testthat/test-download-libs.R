@@ -38,7 +38,7 @@ test_that("dss_install_libs downloads the native library", {
   install_dir <- tempfile("dssrip2-hecdss-")
   on.exit(unlink(install_dir, recursive = TRUE), add = TRUE)
 
-  installed <- dss_install_libs(install_dir)
+  installed <- normalizePath(dss_install_libs(install_dir), winslash = "/")
 
   expect_identical(
     installed,
