@@ -4,7 +4,11 @@
 \alias{dss_install_libs}
 \title{Install HEC-DSS C Libraries}
 \usage{
-dss_install_libs(install_path, version = "7-JA-9", overwrite = TRUE)
+dss_install_libs(
+  install_path,
+  version = dss_supported_versions(),
+  overwrite = TRUE
+)
 }
 \arguments{
 \item{install_path}{The directory to extract the library into. By default,

@@ -1,3 +1,20 @@
+HEC_DSS_SUPPORTED_VERSIONS = (
+  "7-JA-9"
+)
+
+
+#' Supported DSS Library Versions
+#'
+#' List supported DSS library versions.
+#'
+#' @return A vector of supported library versions.
+#'
+#' @export
+dss_supported_versions = function() {
+  HEC_DSS_SUPPORTED_VERSIONS
+}
+
+
 #' Install HEC-DSS C Libraries
 #'
 #' Download the prebuilt HEC-DSS C library for the current platform.
@@ -11,8 +28,8 @@
 #' @return Invisibly, the directory containing the extracted library.
 #'
 #' @export
-dss_install_libs = function(install_path, version = "7-JA-9",
-  overwrite = TRUE) {
+dss_install_libs = function(install_path,
+  version = dss_supported_versions(), overwrite = TRUE) {
   if (!(requireNamespace("curl", quietly = TRUE) &&
         requireNamespace("jsonlite", quietly = TRUE) &&
         requireNamespace("digest", quietly = TRUE))) {
