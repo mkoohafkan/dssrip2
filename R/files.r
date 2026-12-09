@@ -51,7 +51,7 @@
 #' @return An external pointer to the native DSS file handle.
 #' @keywords internal
 dss_open_file <- function(filename) {
-  assert_dss_libs_connected()
+  assert_dss_connected()
   tryCatch(
     dss_file_open_cpp(
       filename,
@@ -78,7 +78,7 @@ dss_open_file <- function(filename) {
 #' @return An external pointer to the native symbol address.
 #' @keywords internal
 dss_lib_symbol <- function(name) {
-  assert_dss_libs_connected()
+  assert_dss_connected()
   tryCatch(
     getNativeSymbolInfo(
       name,
@@ -149,7 +149,7 @@ dss_file <- function(filename, exists = TRUE) {
 #'
 #' @export
 dss_create <- function(filename, version = 7L) {
-  assert_dss_libs_connected()
+  assert_dss_connected()
   version_number = suppressWarnings(as.numeric(version))
   if (length(version_number) != 1L || is.na(version_number) ||
       !is.finite(version_number) || version_number != 7) {

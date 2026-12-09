@@ -99,7 +99,7 @@ dss_connect = function(dss_home = getOption("dss.lib")) {
 #' @details This is the C API version, not the HEC-DSS library release label
 #'   such as `7-JA-9`.
 #' @export
-dss_lib_api_version = function() {
+dss_api_version = function() {
   dss_file_api_version_cpp(dss_lib_symbol("hec_dss_api_version"))
 }
 

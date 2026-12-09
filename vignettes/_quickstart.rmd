@@ -42,7 +42,7 @@ Load the library in each R session before using DSS operations:
 
 ```{r eval = FALSE}
 dss_connect()
-dss_lib_api_version()
+dss_api_version()
 ```
 
 To install the library in a different directory, pass `install_path` and
