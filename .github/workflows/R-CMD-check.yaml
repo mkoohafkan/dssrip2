@@ -48,12 +48,14 @@ jobs:
       - name: Set up dssrip2 lib directory
         run: |
           echo ::group:: Create lib directory
-          if [ "$RUNNER_OS" == "Linux" ]; then
-          mkdir -p ./.dssrip2/hecdss
-          echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
-          elif [ "$RUNNER_OS" == "Windows" ]; then
-          mkdir -p ${{ env.APPDATA }}/dssrip2/hecdss
-          echo "DSS_HOME_CI=${{ env.APPDATA }}/dssrip2" >> $GITHUB_ENV
+          if [ "$RUNNER_OS" == "Windows" ]; then
+            mkdir -p ${{ env.APPDATA }}/dssrip2/hecdss
+            echo "DSS_HOME_CI=${{ env.APPDATA }}/dssrip2" >> $GITHUB_ENV
+          else
+            mkdir -p ./.dssrip2/hecdss
+            echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
+          fi
+          echo ::endgroup::
         working-directory: ${{ runner.temp }}
         shell: bash
 
@@ -61,11 +63,11 @@ jobs:
         run: |
           echo ::group::Download javaHeclib
           if [ "$RUNNER_OS" == "Linux" ]; then
-          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
+            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
           elif [ "$RUNNER_OS" == "Windows" ]; then
-          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-win-x86_64/hecdss-${{ env.HECLIB_VERSION }}-win-x86_64.zip
+            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-win-x86_64/hecdss-${{ env.HECLIB_VERSION }}-win-x86_64.zip
           elif [ "$RUNNER_OS" == "macOS" ]; then
-          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-macOS-x86_64/hecdss-${{ env.HECLIB_VERSION }}-macOS-x86_64.zip
+            curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-macOS-x86_64/hecdss-${{ env.HECLIB_VERSION }}-macOS-x86_64.zip
           else
             echo "$RUNNER_OS not supported"
             exit 1
