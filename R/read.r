@@ -1,186 +1,297 @@
-#' Read DSS Records
+#' Read data from a DSS file
 #'
-#' Read records from a DSS file.
-#'
-#' @inheritParams dss_squeeze
-#' @param path The DSS path to extract.
-#' @param full If `TRUE`, read the entire dataset. If `FALSE`, only
-#'   read the section as specified in the D Part of the path.
-#' @return A data frame. For a time series object, the first column
-#'   will be "datetime". Further columns will be named according to
-#'   the DSS "parameter" value specified in the object metadata.
-#'
-#' @details The returned data frame includes additional attribute
-#'   `"dss_attributes"` describing the DSS data format.
-#'
-#' @inheritSection dss_connect Java Virtual Machine Parameters
-#'
-#' @seealso [dss_catalog()] [dss_attributes()]
-#' @importFrom rJava .jclass
+#' @param filename Name of the DSS file.
+#' @param path A DSS pathname or a set of pathnames identifying the same
+#'   record series.
+#' @param full If \code{TRUE}, read the full dataset across D-part blocks;
+#'   otherwise read only the section specified by the D part.
+#' @return A data frame for time-series or paired data, or a \code{SpatRaster}
+#'   for grid data.
 #' @export
-dss_read = function(filename, path, full = TRUE) {
-  assert_dss_connected()
+dss_read <- function(filename, path, full = TRUE) {
+  if (!is.logical(full) || length(full) != 1L || is.na(full)) {
+    stop("'full' must be a single TRUE or FALSE value.", call. = FALSE)
+  }
+  if (length(path) == 0L) {
+    stop("At least one DSS pathname must be supplied.", call. = FALSE)
+  }
+
   assert_path_format(path)
-  if (full) {
-    if (length(unique(dss_parts_replace(path, list(D = "")))) > 1L) {
-      stop("Multiple paths detected. Only single or ",
-        "condensed paths are supported.")
+  if (!full && length(path) != 1L) {
+    stop("Only one pathname can be read when 'full' is FALSE.",
+         call. = FALSE)
+  }
+  if (full &&
+      length(unique(dss_parts_replace(path, list(D = "")))) != 1L) {
+    stop("All pathnames must identify the same record series.",
+         call. = FALSE)
+  }
+
+  path <- path[[1L]]
+  handle <- dss_file(filename)
+  data_type <- dss_file_data_type_cpp(
+    handle, path, dss_lib_symbol("hec_dss_dataType")
+  )
+
+  if (data_type %in% c(100L, 101L, 105L, 110L, 111L, 115L)) {
+    if (full) {
+      path <- dss_parts_replace(path, list(D = "*"))
+    }
+    dss_read_timeseries(handle, path, full)
+  } else if (data_type %in% c(200L, 205L)) {
+    dss_read_paired(handle, path)
+  } else if (data_type >= 400L && data_type < 500L) {
+    dss_read_grid(handle, path)
+  } else {
+    stop(
+      sprintf("DSS record type %d is not supported by dss_read().", data_type),
+      call. = FALSE
+    )
+  }
+}
+
+dss_read_timeseries <- function(handle, path, full) {
+  range <- dss_file_ts_range_cpp(
+    handle, path, as.integer(full),
+    dss_lib_symbol("hec_dss_tsGetDateTimeRange")
+  )
+  range_strings <- dss_ts_range_strings(range)
+  path_parts <- dss_parts_split(path)
+  interval_seconds <- dss_interval_seconds(path_parts$E)
+  array_size <- -1L
+
+  if (!is.na(interval_seconds)) {
+    elapsed_seconds <-
+      (range$last_julian - range$first_julian) * 86400 +
+      range$last_seconds - range$first_seconds
+    number_periods <- round(elapsed_seconds / interval_seconds)
+    if (!is.finite(number_periods) || number_periods < 0 ||
+        number_periods >= .Machine$integer.max) {
+      stop("Could not determine a valid time-series array size.",
+           call. = FALSE)
+    }
+    array_size <- as.integer(number_periods + 1)
+  }
+
+  result <- dss_file_ts_retrieve_cpp(
+    handle, path,
+    range_strings$start_date, range_strings$start_time,
+    range_strings$end_date, range_strings$end_time,
+    array_size,
+    dss_lib_symbol("hec_dss_tsGetSizes"),
+    dss_lib_symbol("hec_dss_tsRetrieve")
+  )
+
+  timezone <- result$time_zone
+  if (is.na(timezone) || !nzchar(timezone)) {
+    timezone <- DSS_TIMEZONE
+  }
+  time_values <- dss_times_to_posix(
+    result$times,
+    list(
+      julian_base_date = result$julian_base_date,
+      time_granularity_seconds = result$time_granularity_seconds,
+      time_zone = timezone
+    )
+  )
+  values <- result$values
+  values[!is.na(values) & values == DSS_C_API_MISSING_VALUE] <-
+    DSS_MISSING_VALUE
+  values <- dss_missing_to_na(values)
+  out <- data.frame(
+    date = time_values,
+    value = values,
+    check.names = FALSE
+  )
+  names(out) <- c("datetime", tolower(path_parts$C))
+
+  attr(out, "dss_attributes") <- list(
+    type = result$type,
+    units = result$units
+  )
+  out
+}
+
+dss_read_paired <- function(handle, path) {
+  result <- dss_file_pd_retrieve_cpp(
+    handle, path,
+    dss_lib_symbol("hec_dss_pdRetrieveInfo"),
+    dss_lib_symbol("hec_dss_pdRetrieve")
+  )
+  path_parts <- dss_parts_split(path)
+  parameters <- strsplit(path_parts$C, "-", fixed = TRUE)[[1L]]
+  if (length(parameters) < 2L) {
+    stop("Paired-data pathnames must have two parameters in the C part.",
+         call. = FALSE)
+  }
+
+  number_curves <- result$number_curves
+  ordinates <- dss_missing_to_na(result$ordinates)
+  values <- dss_missing_to_na(result$values)
+  curve_values <- matrix(
+    values,
+    nrow = length(ordinates),
+    ncol = number_curves
+  )
+
+  y_names <- if (length(result$labels) == number_curves &&
+                 any(nzchar(result$labels))) {
+    ifelse(nzchar(result$labels), result$labels,
+           if (number_curves > 1L) {
+             paste0(parameters[[2L]], "_", seq_len(number_curves))
+           } else {
+             parameters[[2L]]
+           })
+  } else {
+    if (number_curves > 1L) {
+      paste0(parameters[[2L]], "_", seq_len(number_curves))
+    } else {
+      parameters[[2L]]
     }
   }
-  file = dss_file(filename)
-  on.exit(file$done(), add = TRUE)
-  dssObj = file$get(path, full)
-  assert_read_support(dssObj)
-  jclass = .jclass(dssObj)
-  if (jclass == "hec.io.TimeSeriesContainer") {
-    dss_read_timeseries(dssObj)
-  } else if (jclass == "hec.io.PairedDataContainer") {
-    dss_read_paired(dssObj)
-  } else if (jclass == "hec.io.GridContainer") {
-    dss_read_grid(dssObj)
-  } else {
-    stop("Something went wrong, file a bug report.")
-  }
-}
 
-
-#' DSS Time Series
-#'
-#' Read DSS time series.
-#'
-#' @param tsObj A `hec.io.TimeSeriesContainer` Java object reference.
-#' @return A data frame.
-#'
-#' @keywords internal
-dss_read_timeseries = function(tsObj) {
-  assert_timeseries(tsObj)
-  ts_info =   list(
-    "timeGranularitySeconds" = tsObj$getTimeGranularitySeconds(),
-    "type" = tsObj$getType(),
-    "timeIntervalSeconds" = tsObj$getTimeIntervalSeconds(),
-    # no method for timezone offset
-    "timeZoneRawOffset" = tsObj$timeZoneRawOffset,
-    "parameter" = tsObj$getParameterName(),
-    "units" = tsObj$getUnits()
+  out <- data.frame(
+    x = ordinates,
+    as.data.frame(curve_values, check.names = FALSE),
+    check.names = FALSE
   )
-  times = tsObj$getMinutes()
-  values = tsObj$getValues()
-  out = data.frame(dss_times_to_posix(times, ts_info),
-    java_to_na(values))
-  names(out) = c("datetime", tolower(ts_info[["parameter"]]))
-  # DSS attributes
-  keep_attributes = c("type", "units")
-  attr(out, "dss_attributes") = ts_info[keep_attributes]
+  names(out) <- tolower(c(parameters[[1L]], y_names))
+  attr(out, "dss_attributes") <- list(
+    xparameter = parameters[[1L]],
+    yparameter = paste(parameters[-1L], collapse = "-"),
+    xtype = result$x_type,
+    ytype = result$y_type,
+    xunits = result$x_units,
+    yunits = result$y_units
+  )
   out
 }
 
+dss_read_grid <- function(handle, path) {
+  info <- dss_file_grid_retrieve_cpp(
+    handle, path,
+    dss_lib_symbol("hec_dss_gridRetrieve")
+  )
+  grid <- matrix(
+    info$data,
+    nrow = info$number_cells_x,
+    ncol = info$number_cells_y
+  )
+  grid <- grid[, rev(seq_len(ncol(grid))), drop = FALSE]
+  values <- dss_missing_to_na(as.vector(grid), info$null_value)
+  xmin <- info$x_coord_zero + info$lower_left_cell_x * info$cell_size
+  ymin <- info$y_coord_zero + info$lower_left_cell_y * info$cell_size
 
-#' DSS Paired Data
-#'
-#' Read DSS paired data.
-#'
-#' @param pdObj A `hec.io.PairedDataContainer` Java object reference.
-#' @return A data frame.
-#'
-#' @importFrom rJava .jevalArray
-#' @keywords internal
-dss_read_paired = function(pdObj) {
-  assert_paired(pdObj)
-  pd_info =   list(
-    "xparameter" = pdObj$xparameter,
-    "yparameter" = pdObj$yparameter,
-    "labels" = pdObj$getLabels(),
-    "labelsUsed" = pdObj$labelsUsed,
-    "numberCurves" = pdObj$getNumberCurves(),
-    "xtype" = pdObj$getXType(),
-    "ytype" = pdObj$getYType(),
-    "xunits" = pdObj$getXUnits(),
-    "yunits" = pdObj$getYUnits()
+  raster <- terra::rast(
+    nrows = info$number_cells_y,
+    ncols = info$number_cells_x,
+    vals = values,
+    resolution = info$cell_size,
+    extent = c(
+      xmin,
+      xmin + info$number_cells_x * info$cell_size,
+      ymin,
+      ymin + info$number_cells_y * info$cell_size
+    )
   )
-  # y ordinate labels
-  if (pd_info[["labelsUsed"]]) {
-    ynames = pd_info[["labels"]]
-  } else if (pd_info[["numberCurves"]] > 1L) {
-    ynames = paste(pd_info[["yparameter"]],
-      seq_len(pd_info[["numberCurves"]]), sep = "_")
-  } else {
-    ynames = paste(pd_info[["yparameter"]])
+
+  srs <- info$srs_definition
+  if (is.na(srs) || !nzchar(srs)) {
+    srs <- info$srs_name
   }
-  # sic, typo is in Java
-  out = cbind(
-    java_to_na(pdObj$getXOridnates()),
-    as.data.frame(java_to_na(t(.jevalArray(pdObj$getYOridnates(),
-      simplify = TRUE))))
+  if (!is.na(srs) && nzchar(srs)) {
+    terra::crs(raster) <- srs
+  }
+
+  path_parts <- dss_parts_split(path)
+  names(raster) <- path_parts$C
+  grid_time <- dss_parse_grid_datetime(
+    if (info$is_interval != 0L) path_parts$E else path_parts$D
   )
-  names(out) = tolower(c(pd_info[["xparameter"]], ynames))
-  # attributes
-  keep_attributes = c("xparameter", "yparameter", "xtype", "ytype",
-    "xunits", "yunits")
-  attr(out, "dss_attributes") = pd_info[keep_attributes]
-  out
+  terra::time(raster) <- grid_time
+  attr(raster, "dss_attributes") <- list(
+    dataType = as.character(info$data_type),
+    dataUnits = info$data_units,
+    startTime = dss_parse_grid_datetime(path_parts$D),
+    endTime = dss_parse_grid_datetime(path_parts$E)
+  )
+  raster
 }
 
-
-#' DSS Grid Data
-#'
-#' Read DSS grid.
-#'
-#' @param gridObj A `hec.io.GridContainer` Java object reference.
-#' @return A data frame.
-#'
-#' @importFrom terra rast
-#' @keywords internal
-dss_read_grid = function(gridObj) {
-  assert_grid(gridObj)
-
-  infObj = gridObj$getGridInfo()
-  grid_dims = list(
-    llY = infObj$getLowerLeftCellY(),
-    numY = infObj$getNumberOfCellsY(),
-    llX = infObj$getLowerLeftCellX(),
-    numX = infObj$getNumberOfCellsX(),
-    cellSize = infObj$getCellSize()
-  )
-  grid_dims[["lrX"]] = grid_dims[["llX"]] + grid_dims[["numX"]]
-  grid_dims[["ulY"]] = grid_dims[["llY"]] + grid_dims[["numY"]]
-
-  grid_info = list(
-    SpatialReferenceSystem = infObj$getSpatialReferenceSystem(),
-    dataType = infObj$getDataTypeName(),
-    dataUnits = infObj$getDataUnits(),
-    noDataValue = infObj$getGridNodataValue(),
-    startTime = strptime(infObj$getStartTime(), "%d %B %Y, %H:%M",
-      tz = "UTC"),
-    endTime = strptime(infObj$getEndTime(), "%d %B %Y, %H:%M",
-      tz = "UTC")
-  )
-
-  zname = dss_parts_split(gridObj$fullName)[["C"]]
-
-  d = matrix(gridObj$getGridData()$getData(), byrow = FALSE,
-    nrow = grid_dims[["numX"]], ncol = grid_dims[["numY"]])
-  d = d[, rev(seq_len(ncol(d)))]
-
-  if (grepl("PER-", grid_info[["dataType"]])) {
-    grid_time = grid_info[["endTime"]]
-  } else {
-    grid_time = grid_info[["startTime"]]
+dss_ts_range_strings <- function(range) {
+  format_endpoint <- function(julian, seconds) {
+    seconds <- as.integer(seconds)
+    date <- julian + seconds %/% 86400L
+    time_seconds <- seconds %% 86400L
+    time <- sprintf(
+      "%02d:%02d:%02d",
+      time_seconds %/% 3600L,
+      (time_seconds %% 3600L) %/% 60L,
+      time_seconds %% 60L
+    )
+    list(
+      date = format(as.Date(date, origin = DSS_ORIGIN), "%d%b%Y"),
+      time = time
+    )
   }
 
-  out = rast(
-    vals = as.vector(d),
-    resolution = grid_dims[["cellSize"]],
-    xmin = grid_dims[["llX"]] * grid_dims[["cellSize"]],
-    ymin = grid_dims[["llY"]] * grid_dims[["cellSize"]],
-    xmax = grid_dims[["lrX"]] * grid_dims[["cellSize"]],
-    ymax = grid_dims[["ulY"]] * grid_dims[["cellSize"]],
-    crs = grid_info$SpatialReferenceSystem,
-    time = grid_time,
-    names = zname
+  start <- format_endpoint(range$first_julian, range$first_seconds)
+  end <- format_endpoint(range$last_julian, range$last_seconds)
+  list(
+    start_date = start$date,
+    start_time = start$time,
+    end_date = end$date,
+    end_time = end$time
   )
-  out[abs(out - grid_info[["noDataValue"]]) < 1e-5] = NA
-  # attributes
-  keep_attributes = c("dataType", "dataUnits", "startTime", "endTime")
-  attr(out, "dss_attributes") = grid_info[keep_attributes]
-  out
+}
+
+dss_interval_seconds <- function(interval) {
+  intervals <- c(
+    "1MIN" = 60,
+    "2MIN" = 120,
+    "3MIN" = 180,
+    "4MIN" = 240,
+    "5MIN" = 300,
+    "6MIN" = 360,
+    "10MIN" = 600,
+    "12MIN" = 720,
+    "15MIN" = 900,
+    "20MIN" = 1200,
+    "30MIN" = 1800,
+    "1HOUR" = 3600,
+    "2HOUR" = 7200,
+    "3HOUR" = 10800,
+    "4HOUR" = 14400,
+    "6HOUR" = 21600,
+    "8HOUR" = 28800,
+    "12HOUR" = 43200,
+    "1DAY" = 86400,
+    "1WEEK" = 604800,
+    "SEMI-MONTH" = 1296000,
+    "1MON" = 2592000,
+    "TRI-MONTH" = 864000,
+    "1YEAR" = 31536000
+  )
+  interval <- toupper(interval)
+  if (grepl("^IR-", interval)) {
+    return(NA_integer_)
+  }
+  value <- unname(intervals[interval])
+  if (length(value) == 0L || is.na(value)) {
+    stop(sprintf("Unsupported DSS time-series interval '%s'.", interval),
+         call. = FALSE)
+  }
+  as.integer(value)
+}
+
+dss_parse_grid_datetime <- function(value) {
+  value <- trimws(value)
+  result <- as.POSIXct(
+    strptime(value, format = "%d%b%Y:%H%M", tz = DSS_TIMEZONE)
+  )
+  if (is.na(result)) {
+    stop(sprintf("Could not parse DSS grid date/time '%s'.", value),
+         call. = FALSE)
+  }
+  result
 }

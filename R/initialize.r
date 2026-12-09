@@ -1,46 +1,22 @@
-hecJavaConnectionDB = new.env()
-
-
-#' DSS Message Level
-#'
-#' Set the DSS message level.
-#'
-#' @param message_level An integer specifying the DSS message level.
-#'   Default is 2L. Use 1L to suppress all messages from DSS.
-#'
-#' @seealso [dss_connect()]
-#'
-#' @importFrom rJava .jcall
-#' @export
-dss_message_level = function(message_level) {
-  # set message level
-  tryCatch(.jcall("hec/heclib/util/Heclib", returnSig = "V",
-      method = "zset", "MLEVEL", " ", as.integer(message_level)),
-    error = function(e) stop("Message level could not be set. ",
-      "Check that DSS connection is working.", call. = FALSE))
-}
+hecCLibraryConnectionDB = new.env()
 
 
 #' @rdname dss_connect
 #' @export
 dss_check_connection = function() {
-  tryCatch({
-    J("hec/heclib/util/Heclib")
-    invisible()
-  }, error = function(e) {
-    stop(conditionMessage(e), call. = FALSE)
-  })
+  library_path = hecCLibraryConnectionDB$DSS_LIBRARY_PATH
+  if (is.null(library_path) || !dss_library_is_loaded(library_path)) {
+    stop("HEC-DSS C library is not loaded. ",
+      "Call dss_connect() first.", call. = FALSE)
+  }
+  invisible()
 }
 
 
 #' @rdname dss_connect
 #' @export
-dss_require = function(dss_home = getOption("dss.home"),
-  message_level = getOption("dss.messagelevel"),
-  monolith = getOption("dss.monolith"),
-  quietly = TRUE) {
-  result = try(dss_connect(dss_home, message_level, monolith, quietly),
-    silent = TRUE)
+dss_require = function(dss_home = getOption("dss.lib")) {
+  result = try(dss_connect(dss_home), silent = TRUE)
   if (inherits(result, "try-error")) {
     invisible(FALSE)
   } else {
@@ -51,116 +27,99 @@ dss_require = function(dss_home = getOption("dss.home"),
 
 #' Connect To DSS
 #'
-#' Connect to DSS via the JVM.
+#' Load the HEC-DSS C library into the current R session.
 #'
-#' @param dss_home The path to the HEC-DSS install folder.
-#' @inheritParams dss_message_level
-#' @param monolith If `TRUE`, connect to HEC-Monolith libraries.
-#' @param quietly If `TRUE`, suppress warnings regarding the JVM.
-#' @details both [dss_connect()] and [dss_require()] configure the JVM
-#'   to use the HEC-DSS Java library. [dss_require()] is designed for
-#'   use inside other packages; it returns `FALSE` and gives a
-#'   warning (rather than an error as [dss_connect()] does)
-#'   if the HEC-DSS Java library cannot be loaded correctly.
+#' @param dss_home The directory containing the HEC-DSS C library. Defaults
+#'   to `getOption("dss.lib")`, then the directory used by
+#'   [dss_install_libs()].
+#' @return `dss_connect()` and `dss_check_connection()` return
+#'   invisibly. `dss_require()` returns `TRUE` if the library is loaded
+#'   successfully and `FALSE` otherwise.
 #'
-#' @section Java Virtual Machine Parameters:
-#' When working with very large DSS files, you may need to initialize
-#' the Java Virtual Machine (JVM) with a larger heap size. For more
-#' information see the help vignette:
-#' `vignette("Java Virtual Machine Parameters", package = "dssrip2")`
+#' @details Loading the library does not open a DSS file. The C library stays
+#'   loaded for the lifetime of the R session.
 #'
-#' @seealso [dss_message_level()] [dss_install_monolith()]
-#'
-#' @importFrom rJava .jnew J javaImport .jaddLibrary .jaddClassPath
+#' @seealso [dss_install_libs()]
+#' @rdname dss_connect
 #' @export
-dss_connect = function(dss_home = getOption("dss.home"),
-  message_level = getOption("dss.messagelevel"),
-  monolith = getOption("dss.monolith"),
-  quietly = FALSE) {
-
-  monolith = isTRUE(monolith)
-  if (is.null(dss_home) && monolith) {
-    dss_home = monolith_default_dir()
+dss_connect = function(dss_home = getOption("dss.lib")) {
+  platform = dss_lib_platform()
+  if (is.null(dss_home)) {
+    dss_home = dss_lib_default_dir()
+  }
+  if (length(dss_home) != 1L || is.na(dss_home) ||
+      !nzchar(dss_home)) {
+    stop("'dss_home' must be a single directory path.", call. = FALSE)
+  }
+  if (!dir.exists(dss_home)) {
+    stop("HEC-DSS library directory does not exist: ", dss_home,
+      call. = FALSE)
   }
 
-  # get path to heclib
-  if (Sys.info()[["sysname"]] == "Windows") {
-    hec_lib_path = normalizePath(file.path(dss_home, "lib",
-        "javaHeclib.dll"), mustWork = TRUE)
-  } else if (Sys.info()[["sysname"]] == "Linux") {
-    hec_lib_path = normalizePath(file.path(dss_home, "lib",
-        "libjavaHeclib.so"), mustWork = TRUE)
-  } else if (Sys.info()[["sysname"]] == "Darwin") {
-    hec_lib_path = normalizePath(file.path(dss_home, "lib",
-        "libjavaHeclib.dylib"), mustWork = TRUE)
-  } else {
-    stop(Sys.info()[["sysname"]], " platform not supported.")
-  }
-  # get jar paths
-  jar_paths = get_jars(dss_home, monolith)
+  library_path = normalizePath(
+    file.path(dss_home, platform$library),
+    winslash = "/", mustWork = TRUE
+  )
 
-  # initialize JVM
-  javaImport(packages = "java.lang")
-  .jaddLibrary("javaHeclib", hec_lib_path)
-  .jaddClassPath(jar_paths)
-
-  # verify connection
-  dss_check_connection()
-
-  # default is message level 2
-  dss_message_level(c(message_level, 2L)[1])
-  assign("DSS_CONNECTED", TRUE, hecJavaConnectionDB)
-
-  # check JVM memory
-  java_mem = J("java.lang.Runtime")$getRuntime()$maxMemory() * 1e-6
-  if (java_mem < 1000 && isFALSE(quietly)) {
-    warning("JVM was initialized with less than 1GB total memory ",
-      "which is likely not sufficient for DSS file operations. ",
-      "See 'vignette(\"java-parameters\", package = \"dssrip2\")' ",
-      "for more information.")
+  current_path = hecCLibraryConnectionDB$DSS_LIBRARY_PATH
+  if (!is.null(current_path) && dss_library_is_loaded(current_path)) {
+    if (!identical(tolower(current_path), tolower(library_path))) {
+      stop("A different HEC-DSS C library is already loaded from ",
+        current_path, ". Restart R to switch libraries.", call. = FALSE)
+    }
+    return(invisible())
   }
 
+  dll_info = dss_find_loaded_library(library_path)
+  if (is.null(dll_info)) {
+    dll_info = tryCatch(
+      dyn.load(library_path, local = TRUE, now = TRUE,
+        DLLpath = dirname(library_path)),
+      error = function(e) {
+        stop("Could not load HEC-DSS C library at ", library_path,
+          ": ", conditionMessage(e), call. = FALSE)
+      }
+    )
+  }
+
+  assign("DSS_LIBRARY_PATH", library_path, hecCLibraryConnectionDB)
+  assign("DSS_LIBRARY", dll_info, hecCLibraryConnectionDB)
   invisible()
 }
 
-#' Get DSS Jars
+
+#' Get HEC-DSS C API Version
 #'
-#' Get paths to required DSS jars.
+#' Return the C API version of the loaded HEC-DSS library.
 #'
-#' @param dss_home The path to the DSS install.
-#' @return A list of paths to required jars.
-#'
-#' @importFrom utils head
-#' @keywords internal
-get_jars = function(dss_home, monolith) {
-  if (monolith) {
-    label = "HEC-Monolith"
-    required_jars = c("hecnf.*.jar", "hec-monolith(?!-compat).*.jar",
-      "hec-monolith-compat.*.jar", "hec-nucleus-data.*.jar",
-      "hec-nucleus-metadata.*.jar", "flogger(?!-system-backend).*.jar",
-      "flogger-system-backend.*.jar")
+#' @return A character scalar containing the API version, such as `"0.5.0"`.
+#' @details This is the C API version, not the HEC-DSS library release label
+#'   such as `7-JA-9`.
+#' @export
+dss_lib_api_version = function() {
+  dss_file_api_version_cpp(dss_lib_symbol("hec_dss_api_version"))
+}
+
+
+dss_find_loaded_library = function(library_path) {
+  dlls = getLoadedDLLs()
+  dll_paths = vapply(dlls, function(dll) {
+    path = dll[["path"]]
+    if (is.null(path) || !nzchar(path)) {
+      ""
+    } else {
+      normalizePath(path, winslash = "/", mustWork = FALSE)
+    }
+  }, character(1))
+  indexes = which(tolower(dll_paths) == tolower(library_path))
+  if (length(indexes) == 0L) {
+    NULL
   } else {
-    label = "HEC-DSSVue"
-    required_jars = c("hec.jar", "rma.jar", "lookup.jar",
-      "hec-dssvue.+.jar", "help/dssvueHelp.jar")
+    dlls[[indexes[1]]]
   }
-  all_jars = dir(normalizePath(file.path(dss_home, "jar"),
-    mustWork = TRUE), pattern = ".jar$", recursive = TRUE)
-  # search for each jar individually so problems can be identified
-  jar_indexes = lapply(sprintf("(%s)", required_jars), grep,
-    all_jars, perl = T)
-  selected_jars = lapply(jar_indexes, function(x)
-    all_jars[x])
-  num_found = sapply(selected_jars, length)
-  if (any(num_found > 1L)) {
-    warning("Multiple matches found for ", label, " jars:\n",
-      paste("\t", sapply(selected_jars[num_found > 1L], paste,
-        collapse = ", "), collapse = "\n"), "\n")
-    selected_jars = lapply(selected_jars, head, 1L)
-  } else if (any(num_found < 1L)) {
-    stop("No matches found for ", label, " jars:\n",
-      paste("\t", required_jars[num_found < 1L], collapse = "\n"))
-  }
-  normalizePath(file.path(dss_home, "jar", selected_jars),
-    mustWork = TRUE)
+}
+
+
+dss_library_is_loaded = function(library_path) {
+  !is.null(dss_find_loaded_library(library_path))
 }

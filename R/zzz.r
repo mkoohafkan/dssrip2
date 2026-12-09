@@ -1,19 +1,11 @@
 #' dssrip2
 #'
-#' A wrapper for the
-#' [HEC-DSS Java API](https://www.hec.usace.army.mil/confluence/dssjavaprogrammer)
-#' allowing an interface between R and many common hydrologic models.
+#' An R interface to the native HEC-DSS C API, allowing access to DSS files
+#' from R and many common hydrologic models.
 #' This is a rewrite of the original "dssrip" package.
+#' @useDynLib dssrip2, .registration = TRUE
 #'
 "_PACKAGE"
-
-
-#' @importFrom rJava .jpackage
-#' @importFrom utils packageName
-.onLoad = function(libname, pkgname) {
-  .jpackage(packageName(), nativeLibrary = FALSE, own.loader = TRUE)
-}
-
 
 .onAttach = function(libname, pkgname) {
   packageStartupMessage("Run dss_connect() to initialize.")

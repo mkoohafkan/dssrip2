@@ -5,9 +5,8 @@ Authors@R: c(
     person("Michael", "Koohafkan", , "michael.c.koohafkan@usace.army.mil", role = c("aut", "cre")),
     person("Evan", "Heisman", , "evan.a.heisman@usace.army.mil", role = c("aut")),
     person("Cameron", "Bracken", , "", role = c("aut")))
-Description: A wrapper for the HEC-DSS Java API
-    (https://www.hec.usace.army.mil/confluence/dssdocs/dssjavaprogrammer)
-    allowing an interface between R and many common hydrologic models.
+Description: An R interface to the native HEC-DSS C API, allowing access to
+    DSS files from R and many common hydrologic models.
     This is a rewrite of the original "dssrip" package.
 License: MIT + file LICENSE
 URL: https://github.com/mkoohafkan/dssrip2,
@@ -16,11 +15,12 @@ BugReports: https://github.com/mkoohafkan/dssrip2/issues
 Depends:
     R (>= 3.6)
 Imports:
-    rJava (>= 1.0),
     terra (>= 1.5),
     yaml (>= 2.3),
     lubridate (>= 1.9),
     utils
+LinkingTo:
+    cpp11 (>= 0.4.7)
 Suggests:
     knitr (>= 1.26),
     rmarkdown (>= 2.0),
@@ -29,10 +29,8 @@ Suggests:
     httr (>= 1.4),
     digest (>= 0.6)
 VignetteBuilder: knitr
-SystemRequirements:
-    HEC-DSSVue (>= 3.2.3, https://www.hec.usace.army.mil/software/hec-dssvue)
-    Java JDK (>= 1.8)
+SystemRequirements: HEC-DSS C library (DSS 7)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

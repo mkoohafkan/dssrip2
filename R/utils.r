@@ -1,29 +1,53 @@
-#' DSS Time Vector
+#' Convert Native DSS Time Values
 #'
-#' Extract timestamps from a DSS object.
+#' Convert native DSS time values to POSIXct
 #'
-#' @param times A vector of DSS times.
-#' @param info A list of attributes relevant to processing timestamps.
-#'   Must include "timeGranularitySeconds", "timeIntervalSeconds",
-#'   "timeZoneRawOffset", and "type".
+#' @param times Integer time values returned by the native DSS API.
+#' @param info A list containing `julian_base_date` and
+#'   `time_granularity_seconds`, and optionally `time_zone`.
 #' @return A POSIXct vector.
 #'
-#' @importFrom lubridate force_tz
 #' @keywords internal
-dss_times_to_posix = function(times, info) {
-  granularity = as.numeric(info[["timeGranularitySeconds"]])
-   timezone = dss_timezone(info[["timeZoneRawOffset"]])
-   as.POSIXct(granularity * (times), origin = DSS_ORIGIN,
-     tz = timezone)
+dss_times_to_posix <- function(times, info) {
+  if (!is.list(info)) {
+    stop("'info' must be a list of native DSS time metadata.",
+         call. = FALSE)
+  }
+  required <- c("julian_base_date", "time_granularity_seconds")
+  missing <- setdiff(required, names(info))
+  if (length(missing) > 0L) {
+    stop("Missing native DSS time metadata: ",
+         paste(missing, collapse = ", "), call. = FALSE)
+  }
+  if (!is.numeric(times)) {
+    stop("'times' must be numeric.", call. = FALSE)
+  }
+
+  julian_base_date <- info[["julian_base_date"]]
+  granularity <- info[["time_granularity_seconds"]]
+  if (!is.numeric(julian_base_date) || !is.numeric(granularity) ||
+      length(julian_base_date) != 1L || is.na(julian_base_date) ||
+      !is.finite(julian_base_date) || length(granularity) != 1L ||
+      is.na(granularity) || !is.finite(granularity) ||
+      (length(times) > 0L && granularity <= 0)) {
+    stop("Invalid native DSS time metadata.", call. = FALSE)
+  }
+
+  timezone <- info[["time_zone"]]
+  if (is.null(timezone) || length(timezone) != 1L ||
+      is.na(timezone) || !nzchar(timezone)) {
+    timezone <- DSS_TIMEZONE
+  }
+  seconds <- julian_base_date * 86400 + as.double(times) * granularity
+  as.POSIXct(seconds, origin = DSS_ORIGIN, tz = timezone)
 }
 
 
 #' DSS Time Zone
 #'
-#' Convert DSS raw timezone offset to an R timezone.
+#' Convert a DSS timezone offset to an R timezone.
 #'
-#' @param tzoffset The DSS object's "timeZoneRawOffset" attribute
-#'   (time offset in milliseconds).
+#' @param tzoffset A timezone offset in milliseconds.
 #' @return An R timezone string in format "Etc/GMT*".
 #'
 #' @keywords internal
@@ -62,7 +86,7 @@ format_datetimes = function(x) {
   } else {
     fx = x
   }
-  if (any(is.na(x))) {
+  if (anyNA(fx)) {
     stop("Supplied timestamps contain or were coerced to NA. ",
       "Cannot write time series to DSS", call. = FALSE)
   }
@@ -91,22 +115,33 @@ na_fill = function(v, forward = TRUE) {
   dir_fun(v[i][cumsum(i)])[seq_along(v)]
 }
 
-#' Convert NA Values
+#' Convert DSS missing values
 #'
-#' Convert between DSS placeholder and R NA values.
+#' Convert between the DSS missing-value sentinel and R `NA`.
 #'
-#' @param x A numeric vector.
-#' @return The vector `x`, possibly with NA/placeholder values.
+#' @param values A numeric vector.
+#' @param missing The DSS missing-value sentinel to use.
+#' @return The vector with DSS sentinels converted to `NA`, or `NA` values
+#'   converted to the DSS sentinel.
 #'
 #' @keywords internal
-java_to_na = function(x) {
-  ifelse(abs(x - DSS_MISSING_VALUE) < 1e-5, NA, x)
+dss_missing_to_na <- function(values, missing = DSS_MISSING_VALUE) {
+  if (!is.numeric(values) || !is.numeric(missing) ||
+      length(missing) != 1L || is.na(missing) || !is.finite(missing)) {
+    stop("'values' and 'missing' must be numeric.", call. = FALSE)
+  }
+  values[!is.na(values) & values == missing] <- NA_real_
+  values
 }
 
-
-#' @rdname java_to_na
+#' @rdname dss_missing_to_na
 #'
 #' @keywords internal
-na_to_java = function(x) {
-  ifelse(is.na(x), DSS_MISSING_VALUE, x)
+na_to_dss_missing <- function(values, missing = DSS_MISSING_VALUE) {
+  if (!is.numeric(values) || !is.numeric(missing) ||
+      length(missing) != 1L || is.na(missing) || !is.finite(missing)) {
+    stop("'values' and 'missing' must be numeric.", call. = FALSE)
+  }
+  values[is.na(values)] <- missing
+  values
 }
