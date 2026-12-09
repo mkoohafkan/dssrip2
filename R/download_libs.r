@@ -252,13 +252,16 @@ dss_lib_platform = function() {
 #' @return A directory path.
 #' @keywords internal
 dss_lib_default_dir = function() {
-  if (tolower(Sys.info()[["sysname"]]) == "windows") {
+  if (.Platform$OS.type == "windows") {
     user_dir = Sys.getenv("LOCALAPPDATA")
     if (!nzchar(user_dir)) {
       user_dir = path.expand("~")
     }
+    normalizePath(
+      file.path(user_dir, "dssrip2", "hecdss"),
+      mustWork = FALSE
+    )
   } else {
-    user_dir = path.expand("~")
+    file.path(path.expand("~"), ".dssrip2", "hecdss")
   }
-  file.path(user_dir, "dssrip2", "hecdss")
 }

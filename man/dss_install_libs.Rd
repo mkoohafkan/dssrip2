@@ -12,8 +12,8 @@ dss_install_libs(
 }
 \arguments{
 \item{install_path}{The directory to extract the library into. By default,
-this is under the user's local application data directory on Windows,
-or \verb{~/.dssrip2/hecdss} on Linux.}
+this is \code{LOCALAPPDATA/dssrip2/hecdss} on Windows, or
+\verb{~/.dssrip2/hecdss} on Linux.}
 
 \item{version}{The HEC-DSS library version to download. This dssrip2
 version supports \code{7-JA-9}.}

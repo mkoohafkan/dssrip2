@@ -1,3 +1,20 @@
+test_that("default native library directory follows platform conventions", {
+  expected <- if (.Platform$OS.type == "windows") {
+    user_dir <- Sys.getenv("LOCALAPPDATA")
+    if (!nzchar(user_dir)) {
+      user_dir <- path.expand("~")
+    }
+    normalizePath(
+      file.path(user_dir, "dssrip2", "hecdss"),
+      mustWork = FALSE
+    )
+  } else {
+    file.path(path.expand("~"), ".dssrip2", "hecdss")
+  }
+
+  expect_identical(dss_lib_default_dir(), expected)
+})
+
 test_that("dss_install_libs rejects libraries outside this package's ABI set", {
   skip_if_not_installed("curl")
   skip_if_not_installed("jsonlite")
