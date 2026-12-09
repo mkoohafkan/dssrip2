@@ -4,9 +4,10 @@ on:
   push:
     branches: [main, master]
   pull_request:
-    branches: [main, master]
 
-name: R-CMD-check
+name: R-CMD-check.yaml
+
+permissions: read-all
 
 jobs:
   R-CMD-check:
@@ -18,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-13,   r: 'release'}
+          - {os: macos-latest,   r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,   r: 'release'}
@@ -27,14 +28,10 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
-      FLOGGER_VERSION: 0.5.1
-      MONOLITH_VERSION: 3.3.27
-      NUCLEUS_VERSION: 2.0.1
-      HECNF_VERSION: 7.2.0
-      JAVAHECLIB_VERSION: 7-IU-8
+      HECLIB_VERSION: 7-JA-9
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -42,59 +39,44 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
-          use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
           needs: check
-      
-      - name: Set up monolith directory
-        run: |
-          mkdir -p ./.dssrip2/{jar,lib}
-          echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
-        working-directory: ${{ runner.temp }}
-        shell: bash
 
-      - name: download jar dependencies
+      - name: Set up dssrip2 lib directory
         run: |
-          echo ::group::Download flogger
-          curl -s -O https://repo1.maven.org/maven2/com/google/flogger/flogger/${{ env.FLOGGER_VERSION }}/flogger-${{ env.FLOGGER_VERSION }}.jar
-          curl -s -O https://repo1.maven.org/maven2/com/google/flogger/flogger-system-backend/${{ env.FLOGGER_VERSION }}/flogger-system-backend-${{ env.FLOGGER_VERSION }}.jar
-          echo ::endgroup::
-          echo ::group::Download HEC Monolith
-          curl -s -O https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/hec-monolith/${{ env.MONOLITH_VERSION }}/hec-monolith-${{ env.MONOLITH_VERSION }}.jar
-          curl -s -O https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/hec-monolith-compat/${{ env.MONOLITH_VERSION }}/hec-monolith-compat-${{ env.MONOLITH_VERSION }}.jar
-          echo ::endgroup::
-          echo ::group::Download HEC Nucleus
-          curl -s -O https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/hec-nucleus-data/${{ env.NUCLEUS_VERSION }}/hec-nucleus-data-${{ env.NUCLEUS_VERSION }}.jar
-          curl -s -O https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/hec-nucleus-metadata/${{ env.NUCLEUS_VERSION }}/hec-nucleus-metadata-${{ env.NUCLEUS_VERSION }}.jar
-          echo ::endgroup::
-          echo ::group::Download hecnf
-          curl -s -O https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/hecnf/hecnf/${{ env.HECNF_VERSION }}/hecnf-${{ env.HECNF_VERSION }}.jar          
-          echo ::endgroup::
-        working-directory: ${{ env.DSS_HOME_CI }}/jar
+          echo ::group:: Create lib directory
+          if [ "$RUNNER_OS" == "Linux" ]; then
+          mkdir -p ./.dssrip2/hecdss
+          echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
+          elif [ "$RUNNER_OS" == "Windows" ]; then
+          mkdir -p ${{ env.APPDATA }}/dssrip2/hecdss
+          echo "DSS_HOME_CI=${{ env.APPDATA }}/dssrip2" >> $GITHUB_ENV
+        working-directory: ${{ runner.temp }}
         shell: bash
 
       - name: download lib dependencies
         run: |
           echo ::group::Download javaHeclib
           if [ "$RUNNER_OS" == "Linux" ]; then
-          curl -s -o javaHeclib.zip https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/javaHeclib/${{ env.JAVAHECLIB_VERSION }}-linux-x86_64/javaHeclib-${{ env.JAVAHECLIB_VERSION }}-linux-x86_64.zip
+          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-linux-x86_64/hecdss-${{ env.HECLIB_VERSION }}-linux-x86_64.zip
           elif [ "$RUNNER_OS" == "Windows" ]; then
-          curl -s -o javaHeclib.zip https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/javaHeclib/${{ env.JAVAHECLIB_VERSION }}-win-x86_64/javaHeclib-${{ env.JAVAHECLIB_VERSION }}-win-x86_64.zip
+          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-win-x86_64/hecdss-${{ env.HECLIB_VERSION }}-win-x86_64.zip
           elif [ "$RUNNER_OS" == "macOS" ]; then
-          curl -s -o javaHeclib.zip https://www.hec.usace.army.mil/nexus/repository/maven-public/mil/army/usace/hec/javaHeclib/${{ env.JAVAHECLIB_VERSION }}-macOS-x86_64/javaHeclib-${{ env.JAVAHECLIB_VERSION }}-macOS-x86_64.zip
+          curl -s -o hecdss.zip https://www.hec.usace.army.mil/nexus/repository/maven-releases/mil/army/usace/hec/hecdss/${{ env.HECLIB_VERSION }}-macOS-x86_64/hecdss-${{ env.HECLIB_VERSION }}-macOS-x86_64.zip
           else
             echo "$RUNNER_OS not supported"
             exit 1
           fi
-          unzip javaHeclib.zip
-          rm javaHeclib.zip
+          unzip hecdss.zip
+          rm hecdss.zip
           echo ::endgroup::
         working-directory: ${{ env.DSS_HOME_CI }}/lib
         shell: bash
-  
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
+          build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
