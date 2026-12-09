@@ -49,8 +49,8 @@ jobs:
         run: |
           echo ::group::Create lib directory
           if [ "$RUNNER_OS" == "Windows" ]; then
-            mkdir -p $env:USERPROFILE/AppData/Local/dssrip2/hecdss
-            echo "DSS_HOME_CI=$env:USERPROFILE/AppData/Local/dssrip2" >> $GITHUB_ENV
+            mkdir -p ${{ env:USERPROFILE }}/AppData/Local/dssrip2/hecdss
+            echo "DSS_HOME_CI=${{ env:USERPROFILE }}/AppData/Local/dssrip2" >> $GITHUB_ENV
           else
             mkdir -p ./.dssrip2/hecdss
             echo "DSS_HOME_CI=${{ runner.temp }}/.dssrip2" >> $GITHUB_ENV
