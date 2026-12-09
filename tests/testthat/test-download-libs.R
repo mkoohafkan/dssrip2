@@ -13,11 +13,10 @@ test_that("dss_install_libs rejects libraries outside this package's ABI set", {
 })
 
 test_that("dss_install_libs downloads the native library", {
-  skip_on_cran()
+  skip_if_offline(host = "www.hec.usace.army.mil")
   skip_if_not_installed("curl")
   skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
-  skip_if_offline(host = "www.hec.usace.army.mil")
 
   install_dir <- tempfile("dssrip2-hecdss-")
   on.exit(unlink(install_dir, recursive = TRUE), add = TRUE)

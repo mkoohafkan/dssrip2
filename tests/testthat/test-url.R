@@ -1,4 +1,4 @@
-skip_if_offline()
+skip_if_offline("www.hec.usace.army.mil")
 
 test_that("URLs work", {
   desc_url = "https://www.hec.usace.army.mil/confluence/dssdocs/dssjavaprogrammer/"
