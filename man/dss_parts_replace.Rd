@@ -9,11 +9,11 @@ dss_parts_replace(path, replacement = list())
 \arguments{
 \item{path}{A vector of DSS paths.}
 
-\item{replacement}{A list of replacement path parts "A", "B", "C",
-"D", "E", "F".}
+\item{replacement}{A named list of replacement path parts "A", "B", "C",
+"D", "E", and "F".}
 }
 \value{
-A vector of paths, with parts replaced.
+A vector of paths, with the specified parts replaced.
 }
 \description{
 Replace DSS path parts with specified values.

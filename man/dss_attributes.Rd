@@ -10,14 +10,16 @@ dss_attributes(x)
 dss_add_attributes(x, attributes_list = list())
 }
 \arguments{
-\item{x}{An R object.}
+\item{x}{An R object to read or modify.}
 
-\item{attributes_list}{A named list of DSS attributes.}
+\item{attributes_list}{A named list of DSS metadata to add or replace.
+Time series require \code{type} and \code{units}. Paired data require \code{xtype},
+\code{ytype}, \code{xunits}, and \code{yunits}.}
 }
 \value{
-The object \code{x}, with additional attribute
-\code{"dss_attributes"}.
+\code{dss_attributes()} returns the object's \code{dss_attributes} list.
+\code{dss_add_attributes()} returns \code{x} with the supplied metadata added.
 }
 \description{
-Get and set DSS attributes.
+Get and set metadata used when writing DSS records.
 }

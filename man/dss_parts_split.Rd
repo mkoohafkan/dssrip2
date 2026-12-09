@@ -12,11 +12,11 @@ dss_parts_split(path, keep = FALSE)
 \item{keep}{If \code{TRUE}, preserve the supplied paths in the output.}
 }
 \value{
-A dataframe with fields "A", "B", "C",
-"D", "E", "F" and optional field "path" (if \code{keep = TRUE}).
+A data frame with fields "A", "B", "C", "D", "E", and "F", and
+optional field "path" (if \code{keep = TRUE}).
 }
 \description{
-Split DSS path into parts.
+Split DSS paths into their six parts.
 }
 \seealso{
 \code{\link[=dss_catalog]{dss_catalog()}} \code{\link[=dss_parts_combine]{dss_parts_combine()}} \code{\link[=dss_parts_replace]{dss_parts_replace()}}

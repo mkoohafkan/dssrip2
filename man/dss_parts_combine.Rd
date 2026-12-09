@@ -7,14 +7,14 @@
 dss_parts_combine(parts)
 }
 \arguments{
-\item{parts}{A dataframe of DSS path parts "A", "B", "C",
-"D", "E", "F".}
+\item{parts}{A data frame containing DSS path part columns "A", "B", "C",
+"D", "E", and "F".}
 }
 \value{
-A vector of paths.
+A character vector of paths.
 }
 \description{
-Combine DSS parts into a path.
+Combine DSS path parts into paths.
 }
 \seealso{
 \code{\link[=dss_catalog]{dss_catalog()}} \code{\link[=dss_parts_split]{dss_parts_split()}} \code{\link[=dss_parts_replace]{dss_parts_replace()}}

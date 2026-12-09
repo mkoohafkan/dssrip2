@@ -2,38 +2,23 @@
 % Please edit documentation in R/read.r
 \name{dss_read}
 \alias{dss_read}
-\title{Read DSS Records}
+\title{Read data from a DSS file}
 \usage{
 dss_read(filename, path, full = TRUE)
 }
 \arguments{
-\item{filename}{A DSS file path.}
+\item{filename}{Name of the DSS file.}
 
-\item{path}{The DSS path to extract.}
+\item{path}{A DSS pathname or a set of pathnames identifying the same
+record series.}
 
-\item{full}{If \code{TRUE}, read the entire dataset. If \code{FALSE}, only
-read the section as specified in the D Part of the path.}
+\item{full}{If \code{TRUE}, read the full dataset across D-part blocks;
+otherwise read only the section specified by the D part.}
 }
 \value{
-A data frame. For a time series object, the first column
-will be "datetime". Further columns will be named according to
-the DSS "parameter" value specified in the object metadata.
+A data frame for time-series or paired data, or a \code{SpatRaster}
+for grid data.
 }
 \description{
-Read records from a DSS file.
-}
-\details{
-The returned data frame includes additional attribute
-\code{"dss_attributes"} describing the DSS data format.
-}
-\section{Java Virtual Machine Parameters}{
-
-When working with very large DSS files, you may need to initialize
-the Java Virtual Machine (JVM) with a larger heap size. For more
-information see the help vignette:
-\code{vignette("Java Virtual Machine Parameters", package = "dssrip2")}
-}
-
-\seealso{
-\code{\link[=dss_catalog]{dss_catalog()}} \code{\link[=dss_attributes]{dss_attributes()}}
+Read data from a DSS file
 }

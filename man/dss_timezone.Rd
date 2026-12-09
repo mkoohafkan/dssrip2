@@ -7,13 +7,12 @@
 dss_timezone(tzoffset)
 }
 \arguments{
-\item{tzoffset}{The DSS object's "timeZoneRawOffset" attribute
-(time offset in milliseconds).}
+\item{tzoffset}{A timezone offset in milliseconds.}
 }
 \value{
 An R timezone string in format "Etc/GMT*".
 }
 \description{
-Convert DSS raw timezone offset to an R timezone.
+Convert a DSS timezone offset to an R timezone.
 }
 \keyword{internal}

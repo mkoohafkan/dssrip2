@@ -2,21 +2,20 @@
 % Please edit documentation in R/utils.r
 \name{dss_times_to_posix}
 \alias{dss_times_to_posix}
-\title{DSS Time Vector}
+\title{Convert Native DSS Time Values}
 \usage{
 dss_times_to_posix(times, info)
 }
 \arguments{
-\item{times}{A vector of DSS times.}
+\item{times}{Integer time values returned by the native DSS API.}
 
-\item{info}{A list of attributes relevant to processing timestamps.
-Must include "timeGranularitySeconds", "timeIntervalSeconds",
-"timeZoneRawOffset", and "type".}
+\item{info}{A list containing \code{julian_base_date} and
+\code{time_granularity_seconds}, and optionally \code{time_zone}.}
 }
 \value{
 A POSIXct vector.
 }
 \description{
-Extract timestamps from a DSS object.
+Convert native DSS time values to POSIXct
 }
 \keyword{internal}

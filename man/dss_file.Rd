@@ -4,21 +4,18 @@
 \alias{dss_file}
 \title{DSS File Handle}
 \usage{
-dss_file(filename, exists = TRUE, ...)
+dss_file(filename, exists = TRUE)
 }
 \arguments{
 \item{filename}{A DSS file path.}
 
 \item{exists}{If \code{TRUE}, assert that the DSS file exists.}
-
-\item{...}{Additional arguments passed to the
-\code{hec.heclib.dss.HecDss} Java object \code{open} method. Typically,
-this is an unnamed argument specifying the DSS file version.}
 }
 \value{
-A \code{hec.heclib.dss.HecDss} Java object reference.
+An external pointer to a native DSS file handle.
 }
 \description{
-Retrieve a DSS file handle.
+Retrieve a cached native DSS file handle. Opening a file creates it if it
+does not exist; only DSS 7 files can be opened by the HEC-DSS C API.
 }
 \keyword{internal}

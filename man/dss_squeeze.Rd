@@ -10,9 +10,5 @@ dss_squeeze(filename)
 \item{filename}{A DSS file path.}
 }
 \description{
-Calls the squeeze method on file to remove deleted or overwritten
-data.
-}
-\seealso{
-\code{\link[=dss_delete]{dss_delete()}}
+Compress a DSS file to remove deleted or overwritten data.
 }

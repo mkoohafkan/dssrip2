@@ -8,48 +8,27 @@
 \usage{
 dss_check_connection()
 
-dss_require(
-  dss_home = getOption("dss.home"),
-  message_level = getOption("dss.messagelevel"),
-  monolith = getOption("dss.monolith"),
-  quietly = TRUE
-)
+dss_require(dss_home = getOption("dss.lib"))
 
-dss_connect(
-  dss_home = getOption("dss.home"),
-  message_level = getOption("dss.messagelevel"),
-  monolith = getOption("dss.monolith"),
-  quietly = FALSE
-)
+dss_connect(dss_home = getOption("dss.lib"))
 }
 \arguments{
-\item{dss_home}{The path to the HEC-DSS install folder.}
-
-\item{message_level}{An integer specifying the DSS message level.
-Default is 2L. Use 1L to suppress all messages from DSS.}
-
-\item{monolith}{If \code{TRUE}, connect to HEC-Monolith libraries.}
-
-\item{quietly}{If \code{TRUE}, suppress warnings regarding the JVM.}
+\item{dss_home}{The directory containing the HEC-DSS C library. Defaults
+to \code{getOption("dss.lib")}, then the directory used by
+\code{\link[=dss_install_libs]{dss_install_libs()}}.}
+}
+\value{
+\code{dss_connect()} and \code{dss_check_connection()} return
+invisibly. \code{dss_require()} returns \code{TRUE} if the library is loaded
+successfully and \code{FALSE} otherwise.
 }
 \description{
-Connect to DSS via the JVM.
+Load the HEC-DSS C library into the current R session.
 }
 \details{
-both \code{\link[=dss_connect]{dss_connect()}} and \code{\link[=dss_require]{dss_require()}} configure the JVM
-to use the HEC-DSS Java library. \code{\link[=dss_require]{dss_require()}} is designed for
-use inside other packages; it returns \code{FALSE} and gives a
-warning (rather than an error as \code{\link[=dss_connect]{dss_connect()}} does)
-if the HEC-DSS Java library cannot be loaded correctly.
+Loading the library does not open a DSS file. The C library stays
+loaded for the lifetime of the R session.
 }
-\section{Java Virtual Machine Parameters}{
-
-When working with very large DSS files, you may need to initialize
-the Java Virtual Machine (JVM) with a larger heap size. For more
-information see the help vignette:
-\code{vignette("Java Virtual Machine Parameters", package = "dssrip2")}
-}
-
 \seealso{
-\code{\link[=dss_message_level]{dss_message_level()}} \code{\link[=dss_install_monolith]{dss_install_monolith()}}
+\code{\link[=dss_install_libs]{dss_install_libs()}}
 }

@@ -7,17 +7,23 @@
 dss_write(x, filename, path)
 }
 \arguments{
-\item{x}{The dataframe (Time Series or Paired Data) or raster (Grid)
-to write to DSS. Must include attribute \code{"dss_attributes"}
-containing required attributes.}
+\item{x}{A data frame containing a time series or paired data. The
+\code{dss_attributes} attribute must contain the metadata required for the
+corresponding record type.}
 
 \item{filename}{A DSS file path.}
 
-\item{path}{The DSS path to write.}
+\item{path}{The DSS path to write. Time-series timestamps must match the
+interval specified in its E part; irregular intervals must use an
+\verb{IR-*} E part.}
 }
 \description{
-Write a DSS time series, paired dataset, or grid to a DSS file.
+Write a regular or irregular time series, or paired data, to a DSS file.
+}
+\details{
+Grid writing is not implemented. Missing numeric values are stored
+using the DSS missing-value sentinel.
 }
 \seealso{
-\code{\link[=dss_read]{dss_read()}} \code{\link[=dss_catalog]{dss_catalog()}} \code{\link[=dss_attributes]{dss_attributes()}}
+\code{\link[=dss_read]{dss_read()}} \code{\link[=dss_catalog]{dss_catalog()}}
 }

@@ -10,11 +10,8 @@ dss_version(filename)
 \item{filename}{A DSS file path.}
 }
 \value{
-An integer
+An integer version number.
 }
 \description{
 Get the DSS file version.
-}
-\seealso{
-\code{\link[=dss_convert]{dss_convert()}}
 }

@@ -9,11 +9,13 @@ dss_convert(filename, to)
 \arguments{
 \item{filename}{A DSS file path.}
 
-\item{to}{The destination file path.}
+\item{to}{The destination file path or version.}
 }
 \description{
-Convert between DSS file versions.
+Attempt to convert between DSS file versions.
 }
-\seealso{
-\code{\link[=dss_version]{dss_version()}} \code{\link[=dss_create]{dss_create()}}
+\details{
+The HEC-DSS C API used by this package supports DSS 7 only and
+does not provide file-version conversion. Use HEC-DSSVue to convert DSS
+files.
 }

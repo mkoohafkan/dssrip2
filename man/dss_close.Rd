@@ -13,8 +13,7 @@ dss_close_all()
 \item{filename}{A DSS file path.}
 }
 \description{
-Close a DSS file. This should only be used when the user has
-finished working with a DSS file, and is not strictly required
-as the package will implictly close a DSS file after every
-operation.
+Close a DSS file. Closing files explicitly is optional; the package closes
+cached handles when detached, and external-pointer finalizers provide a
+fallback.
 }

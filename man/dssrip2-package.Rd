@@ -6,9 +6,8 @@
 \alias{dssrip2-package}
 \title{dssrip2}
 \description{
-A wrapper for the
-\href{https://www.hec.usace.army.mil/confluence/dssjavaprogrammer}{HEC-DSS Java API}
-allowing an interface between R and many common hydrologic models.
+An R interface to the native HEC-DSS C API, allowing access to DSS files
+from R and many common hydrologic models.
 This is a rewrite of the original "dssrip" package.
 }
 \seealso{
@@ -25,6 +24,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Michael Koohafkan \email{michael.c.koohafkan@usace.army.mil}
   \item Evan Heisman \email{evan.a.heisman@usace.army.mil}
   \item Cameron Bracken
 }

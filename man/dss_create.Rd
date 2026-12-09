@@ -9,11 +9,8 @@ dss_create(filename, version = 7L)
 \arguments{
 \item{filename}{A DSS file path.}
 
-\item{version}{The DSS version of the created file (6 or 7).}
+\item{version}{The DSS version. The native HEC-DSS library supports DSS 7.}
 }
 \description{
-Create an empty DSS file.
-}
-\seealso{
-\code{\link[=dss_convert]{dss_convert()}}
+Create an empty DSS 7 file.
 }
