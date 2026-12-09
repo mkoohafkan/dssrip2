@@ -5,34 +5,6 @@
 #include "cpp11/declarations.hpp"
 #include <R_ext/Visibility.h>
 
-// debug.cpp
-cpp11::writable::strings dss_debug_api_version_cpp(cpp11::sexp version_symbol);
-extern "C" SEXP _dssrip2_dss_debug_api_version_cpp(SEXP version_symbol) {
-  BEGIN_CPP11
-    return cpp11::as_sexp(dss_debug_api_version_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(version_symbol)));
-  END_CPP11
-}
-// debug.cpp
-cpp11::writable::list dss_debug_ts_sizes_cpp(cpp11::strings filename, cpp11::strings pathname, cpp11::strings start_date_arg, cpp11::strings start_time_arg, cpp11::strings end_date_arg, cpp11::strings end_time_arg, cpp11::sexp open_symbol, cpp11::sexp close_symbol, cpp11::sexp sizes_symbol);
-extern "C" SEXP _dssrip2_dss_debug_ts_sizes_cpp(SEXP filename, SEXP pathname, SEXP start_date_arg, SEXP start_time_arg, SEXP end_date_arg, SEXP end_time_arg, SEXP open_symbol, SEXP close_symbol, SEXP sizes_symbol) {
-  BEGIN_CPP11
-    return cpp11::as_sexp(dss_debug_ts_sizes_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(filename), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(pathname), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_time_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_time_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(open_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(close_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(sizes_symbol)));
-  END_CPP11
-}
-// debug.cpp
-cpp11::writable::list dss_debug_ts_retrieve_current_header_abi_cpp(cpp11::strings filename, cpp11::strings pathname, cpp11::strings start_date_arg, cpp11::strings start_time_arg, cpp11::strings end_date_arg, cpp11::strings end_time_arg, int array_size, int quality_width, int cnote_size, int metadata_size, cpp11::sexp open_symbol, cpp11::sexp close_symbol, cpp11::sexp retrieve_symbol);
-extern "C" SEXP _dssrip2_dss_debug_ts_retrieve_current_header_abi_cpp(SEXP filename, SEXP pathname, SEXP start_date_arg, SEXP start_time_arg, SEXP end_date_arg, SEXP end_time_arg, SEXP array_size, SEXP quality_width, SEXP cnote_size, SEXP metadata_size, SEXP open_symbol, SEXP close_symbol, SEXP retrieve_symbol) {
-  BEGIN_CPP11
-    return cpp11::as_sexp(dss_debug_ts_retrieve_current_header_abi_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(filename), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(pathname), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_time_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_time_arg), cpp11::as_cpp<cpp11::decay_t<int>>(array_size), cpp11::as_cpp<cpp11::decay_t<int>>(quality_width), cpp11::as_cpp<cpp11::decay_t<int>>(cnote_size), cpp11::as_cpp<cpp11::decay_t<int>>(metadata_size), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(open_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(close_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(retrieve_symbol)));
-  END_CPP11
-}
-// debug.cpp
-cpp11::writable::list dss_debug_ts_retrieve_legacy_cpp(cpp11::strings filename, cpp11::strings pathname, cpp11::strings start_date_arg, cpp11::strings start_time_arg, cpp11::strings end_date_arg, cpp11::strings end_time_arg, int array_size, int quality_width, int metadata_size, cpp11::sexp open_symbol, cpp11::sexp close_symbol, cpp11::sexp retrieve_symbol);
-extern "C" SEXP _dssrip2_dss_debug_ts_retrieve_legacy_cpp(SEXP filename, SEXP pathname, SEXP start_date_arg, SEXP start_time_arg, SEXP end_date_arg, SEXP end_time_arg, SEXP array_size, SEXP quality_width, SEXP metadata_size, SEXP open_symbol, SEXP close_symbol, SEXP retrieve_symbol) {
-  BEGIN_CPP11
-    return cpp11::as_sexp(dss_debug_ts_retrieve_legacy_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(filename), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(pathname), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(start_time_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(end_time_arg), cpp11::as_cpp<cpp11::decay_t<int>>(array_size), cpp11::as_cpp<cpp11::decay_t<int>>(quality_width), cpp11::as_cpp<cpp11::decay_t<int>>(metadata_size), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(open_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(close_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(retrieve_symbol)));
-  END_CPP11
-}
 // dss_files.cpp
 cpp11::writable::strings dss_file_api_version_cpp(cpp11::sexp version_symbol);
 extern "C" SEXP _dssrip2_dss_file_api_version_cpp(SEXP version_symbol) {
@@ -141,25 +113,21 @@ extern "C" SEXP _dssrip2_dss_file_delete_cpp(SEXP handle_sexp, SEXP pathname, SE
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
-    {"_dssrip2_dss_debug_api_version_cpp",                    (DL_FUNC) &_dssrip2_dss_debug_api_version_cpp,                     1},
-    {"_dssrip2_dss_debug_ts_retrieve_current_header_abi_cpp", (DL_FUNC) &_dssrip2_dss_debug_ts_retrieve_current_header_abi_cpp, 13},
-    {"_dssrip2_dss_debug_ts_retrieve_legacy_cpp",             (DL_FUNC) &_dssrip2_dss_debug_ts_retrieve_legacy_cpp,             12},
-    {"_dssrip2_dss_debug_ts_sizes_cpp",                       (DL_FUNC) &_dssrip2_dss_debug_ts_sizes_cpp,                        9},
-    {"_dssrip2_dss_file_api_version_cpp",                     (DL_FUNC) &_dssrip2_dss_file_api_version_cpp,                      1},
-    {"_dssrip2_dss_file_catalog_cpp",                         (DL_FUNC) &_dssrip2_dss_file_catalog_cpp,                          4},
-    {"_dssrip2_dss_file_close_cpp",                           (DL_FUNC) &_dssrip2_dss_file_close_cpp,                            1},
-    {"_dssrip2_dss_file_data_type_cpp",                       (DL_FUNC) &_dssrip2_dss_file_data_type_cpp,                        3},
-    {"_dssrip2_dss_file_delete_cpp",                          (DL_FUNC) &_dssrip2_dss_file_delete_cpp,                           3},
-    {"_dssrip2_dss_file_grid_retrieve_cpp",                   (DL_FUNC) &_dssrip2_dss_file_grid_retrieve_cpp,                    3},
-    {"_dssrip2_dss_file_open_cpp",                            (DL_FUNC) &_dssrip2_dss_file_open_cpp,                             3},
-    {"_dssrip2_dss_file_pd_retrieve_cpp",                     (DL_FUNC) &_dssrip2_dss_file_pd_retrieve_cpp,                      4},
-    {"_dssrip2_dss_file_pd_store_cpp",                        (DL_FUNC) &_dssrip2_dss_file_pd_store_cpp,                        12},
-    {"_dssrip2_dss_file_set_message_level_cpp",               (DL_FUNC) &_dssrip2_dss_file_set_message_level_cpp,                2},
-    {"_dssrip2_dss_file_squeeze_cpp",                         (DL_FUNC) &_dssrip2_dss_file_squeeze_cpp,                          2},
-    {"_dssrip2_dss_file_ts_range_cpp",                        (DL_FUNC) &_dssrip2_dss_file_ts_range_cpp,                         4},
-    {"_dssrip2_dss_file_ts_retrieve_cpp",                     (DL_FUNC) &_dssrip2_dss_file_ts_retrieve_cpp,                      9},
-    {"_dssrip2_dss_file_ts_store_irregular_cpp",              (DL_FUNC) &_dssrip2_dss_file_ts_store_irregular_cpp,              13},
-    {"_dssrip2_dss_file_ts_store_regular_cpp",                (DL_FUNC) &_dssrip2_dss_file_ts_store_regular_cpp,                12},
+    {"_dssrip2_dss_file_api_version_cpp",        (DL_FUNC) &_dssrip2_dss_file_api_version_cpp,         1},
+    {"_dssrip2_dss_file_catalog_cpp",            (DL_FUNC) &_dssrip2_dss_file_catalog_cpp,             4},
+    {"_dssrip2_dss_file_close_cpp",              (DL_FUNC) &_dssrip2_dss_file_close_cpp,               1},
+    {"_dssrip2_dss_file_data_type_cpp",          (DL_FUNC) &_dssrip2_dss_file_data_type_cpp,           3},
+    {"_dssrip2_dss_file_delete_cpp",             (DL_FUNC) &_dssrip2_dss_file_delete_cpp,              3},
+    {"_dssrip2_dss_file_grid_retrieve_cpp",      (DL_FUNC) &_dssrip2_dss_file_grid_retrieve_cpp,       3},
+    {"_dssrip2_dss_file_open_cpp",               (DL_FUNC) &_dssrip2_dss_file_open_cpp,                3},
+    {"_dssrip2_dss_file_pd_retrieve_cpp",        (DL_FUNC) &_dssrip2_dss_file_pd_retrieve_cpp,         4},
+    {"_dssrip2_dss_file_pd_store_cpp",           (DL_FUNC) &_dssrip2_dss_file_pd_store_cpp,           12},
+    {"_dssrip2_dss_file_set_message_level_cpp",  (DL_FUNC) &_dssrip2_dss_file_set_message_level_cpp,   2},
+    {"_dssrip2_dss_file_squeeze_cpp",            (DL_FUNC) &_dssrip2_dss_file_squeeze_cpp,             2},
+    {"_dssrip2_dss_file_ts_range_cpp",           (DL_FUNC) &_dssrip2_dss_file_ts_range_cpp,            4},
+    {"_dssrip2_dss_file_ts_retrieve_cpp",        (DL_FUNC) &_dssrip2_dss_file_ts_retrieve_cpp,         9},
+    {"_dssrip2_dss_file_ts_store_irregular_cpp", (DL_FUNC) &_dssrip2_dss_file_ts_store_irregular_cpp, 13},
+    {"_dssrip2_dss_file_ts_store_regular_cpp",   (DL_FUNC) &_dssrip2_dss_file_ts_store_regular_cpp,   12},
     {NULL, NULL, 0}
 };
 }
