@@ -63,7 +63,14 @@ dss_delete <- function(filename, path, full = TRUE, squeeze = FALSE) {
   invisible(TRUE)
 }
 
-
+#' Infer an R Object's DSS Container
+#'
+#' Classify a supported grid object or data frame as a grid, time series, or
+#' paired-data container.
+#'
+#' @param x R object to classify.
+#' @return One of `"grid"`, `"timeseries"`, or `"paired"`.
+#' @keywords internal
 dss_guess_container <- function(x) {
   if (inherits(x, c("SpatRaster", "RasterLayer", "RasterStack",
                     "RasterBrick"))) {
@@ -118,13 +125,33 @@ dss_write <- function(x, filename, path) {
   invisible(TRUE)
 }
 
-
+#' Validate and Retrieve Write Metadata
+#'
+#' Validate an object's DSS metadata against the fields required for the
+#' requested record type.
+#'
+#' @param x Data frame carrying a `dss_attributes` list.
+#' @param required Character vector of required metadata names.
+#' @return The validated metadata list.
+#' @keywords internal
 dss_write_attributes <- function(x, required) {
   optional <- dss_attribute_requirements(x)$optional
   dss_validate_attributes(dss_attributes(x), required, optional)
 }
 
-
+#' Write a DSS Time Series
+#'
+#' Validate time-series structure and metadata, prepare timestamps and
+#' missing values, then store a regular or irregular series through the
+#' native API.
+#'
+#' @param handle Native DSS file handle.
+#' @param x Two-column time-series data frame.
+#' @param path DSS pathname.
+#' @param path_parts Data frame containing the pathname's six parts.
+#' @return `TRUE`, invisibly, on success; errors if validation or storage
+#'   fails.
+#' @keywords internal
 dss_write_timeseries <- function(handle, x, path, path_parts) {
   if (ncol(x) != 2L || !is.numeric(x[[2L]])) {
     stop("A time series must have a datetime column and one numeric ",
@@ -215,7 +242,14 @@ dss_write_timeseries <- function(handle, x, path, path_parts) {
   invisible(TRUE)
 }
 
-
+#' Get Expected DSS Interval Durations
+#'
+#' Return the permitted elapsed-time durations for a regular DSS interval,
+#' including the possible calendar lengths of monthly and yearly intervals.
+#'
+#' @param interval Regular DSS interval string.
+#' @return Numeric vector of permitted durations in seconds.
+#' @keywords internal
 dss_expected_interval_seconds <- function(interval) {
   if (interval == "1MON") {
     return(c(28L, 29L, 30L, 31L) * 86400)
@@ -232,7 +266,18 @@ dss_expected_interval_seconds <- function(interval) {
   dss_interval_seconds(interval)
 }
 
-
+#' Write DSS Paired Data
+#'
+#' Validate paired-data values and metadata, prepare DSS missing values and
+#' curve labels, then store the record through the native API.
+#'
+#' @param handle Native DSS file handle.
+#' @param x Numeric paired-data data frame.
+#' @param path DSS pathname.
+#' @param path_parts Data frame containing the pathname's six parts.
+#' @return `TRUE`, invisibly, on success; errors if validation or storage
+#'   fails.
+#' @keywords internal
 dss_write_paired <- function(handle, x, path, path_parts) {
   if (!all(vapply(x, is.numeric, logical(1)))) {
     stop("Paired-data ordinates and values must all be numeric.",

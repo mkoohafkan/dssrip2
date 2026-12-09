@@ -79,6 +79,21 @@ dss_install_libs = function(install_path, version = "7-JA-9",
   invisible(install_path)
 }
 
+#' Query the HEC Nexus Asset Repository
+#'
+#' Find Maven assets matching the supplied coordinates and return their
+#' download URLs and SHA1 checksums.
+#'
+#' @param artifactId Maven artifact identifier.
+#' @param repository Nexus repository name.
+#' @param group Maven group identifier.
+#' @param version Artifact version.
+#' @param maven.extension Maven asset extension.
+#' @param maven.classifier Maven asset classifier.
+#' @param url Nexus asset-search endpoint.
+#' @return A data frame containing asset coordinates, download URLs, and
+#'   checksums; an empty data frame if no assets match.
+#' @keywords internal
 asset_query_nexus = function(artifactId, repository = "maven-releases",
   group = "", version = "", maven.extension = "jar",
   maven.classifier = "",
@@ -147,6 +162,13 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
   )
 }
 
+#' Get Native Library Platform Details
+#'
+#' Determine the supported HEC-DSS library archive classifier and filename
+#' for the current operating system and architecture.
+#'
+#' @return A list with `classifier` and `library` elements.
+#' @keywords internal
 dss_lib_platform = function() {
   os = tolower(Sys.info()[["sysname"]])
   arch = tolower(R.version$arch)
@@ -171,6 +193,13 @@ dss_lib_platform = function() {
   )
 }
 
+#' Get the Default Native Library Directory
+#'
+#' Return the user-level directory used by default for downloaded HEC-DSS
+#' libraries.
+#'
+#' @return A directory path.
+#' @keywords internal
 dss_lib_default_dir = function() {
   if (tolower(Sys.info()[["sysname"]]) == "windows") {
     user_dir = Sys.getenv("LOCALAPPDATA")

@@ -40,7 +40,14 @@ dss_add_attributes <- function(x, attributes_list = list()) {
   x
 }
 
-
+#' Get Metadata Requirements for a Data Container
+#'
+#' Return the required and optional `dss_attributes` fields for the
+#' container inferred from an R object.
+#'
+#' @param x Data frame or grid object to inspect.
+#' @return A list with character vectors named `required` and `optional`.
+#' @keywords internal
 dss_attribute_requirements <- function(x) {
   container <- dss_guess_container(x)
   switch(
@@ -58,7 +65,16 @@ dss_attribute_requirements <- function(x) {
   )
 }
 
-
+#' Validate DSS Metadata
+#'
+#' Check that a metadata list contains all required fields, no unrecognized
+#' fields, and non-empty character values for required fields.
+#'
+#' @param attributes Named metadata list.
+#' @param required Names that must be present.
+#' @param optional Additional permitted names.
+#' @return The validated `attributes` list.
+#' @keywords internal
 dss_validate_attributes <- function(attributes, required, optional = character()) {
   if (!dss_is_named_list(attributes)) {
     stop("'x' must have a named 'dss_attributes' list.",
@@ -85,7 +101,14 @@ dss_validate_attributes <- function(attributes, required, optional = character()
   attributes
 }
 
-
+#' Check for a Named List
+#'
+#' Test whether an object is a list whose elements all have non-empty,
+#' non-missing names. An empty list is considered valid.
+#'
+#' @param x Object to test.
+#' @return A single logical value.
+#' @keywords internal
 dss_is_named_list <- function(x) {
   is.list(x) &&
     (length(x) == 0L ||

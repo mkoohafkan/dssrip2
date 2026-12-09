@@ -50,6 +50,18 @@ dss_read <- function(filename, path, full = TRUE) {
   }
 }
 
+#' Read a DSS Time Series
+#'
+#' Retrieve a regular or irregular time series for a validated DSS handle
+#' and pathname, convert its timestamps and missing values, and attach
+#' record metadata.
+#'
+#' @param handle Native DSS file handle.
+#' @param path A single DSS pathname.
+#' @param full Whether the retrieval spans the full series across D-part
+#'   blocks.
+#' @return A data frame with `datetime` and value columns.
+#' @keywords internal
 dss_read_timeseries <- function(handle, path, full) {
   range <- dss_file_ts_range_cpp(
     handle, path, as.integer(full),
@@ -112,6 +124,15 @@ dss_read_timeseries <- function(handle, path, full) {
   out
 }
 
+#' Read DSS Paired Data
+#'
+#' Retrieve a paired-data record and construct a data frame with its
+#' independent ordinate and one column per curve.
+#'
+#' @param handle Native DSS file handle.
+#' @param path A single DSS pathname.
+#' @return A numeric data frame with DSS metadata attached.
+#' @keywords internal
 dss_read_paired <- function(handle, path) {
   result <- dss_file_pd_retrieve_cpp(
     handle, path,
@@ -167,6 +188,15 @@ dss_read_paired <- function(handle, path) {
   out
 }
 
+#' Read a DSS Grid
+#'
+#' Retrieve a DSS grid, convert its cells and spatial reference to a
+#' `terra::SpatRaster`, and attach grid metadata.
+#'
+#' @param handle Native DSS file handle.
+#' @param path A single DSS pathname.
+#' @return A `terra::SpatRaster`.
+#' @keywords internal
 dss_read_grid <- function(handle, path) {
   info <- dss_file_grid_retrieve_cpp(
     handle, path,
@@ -218,6 +248,15 @@ dss_read_grid <- function(handle, path) {
   raster
 }
 
+#' Format a DSS Time Range for Retrieval
+#'
+#' Convert Julian-day and seconds endpoints returned by the native API to
+#' DSS date and time strings.
+#'
+#' @param range A list containing first and last Julian dates and seconds.
+#' @return A list of `start_date`, `start_time`, `end_date`, and `end_time`
+#'   strings.
+#' @keywords internal
 dss_ts_range_strings <- function(range) {
   format_endpoint <- function(julian, seconds) {
     seconds <- as.integer(seconds)
@@ -245,6 +284,15 @@ dss_ts_range_strings <- function(range) {
   )
 }
 
+#' Convert a DSS Interval to Seconds
+#'
+#' Return the duration of a supported regular DSS interval. Irregular
+#' `IR-*` intervals have no fixed duration and return `NA`.
+#'
+#' @param interval DSS E-part interval string.
+#' @return An integer duration in seconds, or `NA_integer_` for an
+#'   irregular interval.
+#' @keywords internal
 dss_interval_seconds <- function(interval) {
   intervals <- c(
     "1MIN" = 60,
@@ -284,6 +332,13 @@ dss_interval_seconds <- function(interval) {
   as.integer(value)
 }
 
+#' Parse a DSS Grid Date-Time
+#'
+#' Parse the date-time representation used in DSS grid path parts.
+#'
+#' @param value A date-time string in `ddMmmYYYY:HHMM` form.
+#' @return A `POSIXct` value in the package DSS timezone.
+#' @keywords internal
 dss_parse_grid_datetime <- function(value) {
   value <- trimws(value)
   result <- as.POSIXct(

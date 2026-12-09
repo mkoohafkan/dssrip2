@@ -139,6 +139,14 @@ dss_message_level = function(message_level) {
   invisible(TRUE)
 }
 
+#' Find a Loaded HEC-DSS Library
+#'
+#' Match a normalized library path against DLLs loaded in the current R
+#' process.
+#'
+#' @param library_path Path to the HEC-DSS library.
+#' @return The matching `DLLInfo` object, or `NULL` if it is not loaded.
+#' @keywords internal
 dss_find_loaded_library = function(library_path) {
   dlls = getLoadedDLLs()
   dll_paths = vapply(dlls, function(dll) {
@@ -157,7 +165,14 @@ dss_find_loaded_library = function(library_path) {
   }
 }
 
-
+#' Check Whether a HEC-DSS Library Is Loaded
+#'
+#' Test whether the specified library path is already loaded in this R
+#' process.
+#'
+#' @param library_path Path to the HEC-DSS library.
+#' @return `TRUE` if the library is loaded; otherwise `FALSE`.
+#' @keywords internal
 dss_library_is_loaded = function(library_path) {
   !is.null(dss_find_loaded_library(library_path))
 }

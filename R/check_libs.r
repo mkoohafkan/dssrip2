@@ -1,7 +1,9 @@
-#' @describeIn dss-assertions
+#' Assert the Native Library Is Connected
 #'
-#' Assert that the HEC-DSS C library has been loaded.
+#' Stop with an error unless the HEC-DSS library registered by
+#' `dss_connect()` is still loaded.
 #'
+#' @return No value; called to validate the active native connection.
 #' @keywords internal
 assert_dss_libs_connected = function() {
   library_path = hecCLibraryConnectionDB$DSS_LIBRARY_PATH

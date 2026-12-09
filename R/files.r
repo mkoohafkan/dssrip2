@@ -42,6 +42,14 @@
 }
 .store <- .file_store()
 
+#' Open a Native DSS File
+#'
+#' Open a file through the HEC-DSS C API and translate the DSS 6 status into
+#' an actionable conversion error.
+#'
+#' @param filename Normalized DSS file path.
+#' @return An external pointer to the native DSS file handle.
+#' @keywords internal
 dss_open_file <- function(filename) {
   assert_dss_libs_connected()
   tryCatch(
@@ -61,6 +69,14 @@ dss_open_file <- function(filename) {
   )
 }
 
+#' Resolve a HEC-DSS Library Symbol
+#'
+#' Resolve an exported C API symbol from the currently connected HEC-DSS
+#' library.
+#'
+#' @param name Native symbol name.
+#' @return An external pointer to the native symbol address.
+#' @keywords internal
 dss_lib_symbol <- function(name) {
   assert_dss_libs_connected()
   tryCatch(

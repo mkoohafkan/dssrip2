@@ -48,7 +48,14 @@ dss_catalog <- function(filename, pattern = ".*", condensed = TRUE,
   paths[grepl(pattern, paths, ignore.case = TRUE)]
 }
 
-
+#' Condense a DSS Catalog
+#'
+#' Combine catalog paths that match in every part except D, replacing D with
+#' `"*"` when a group contains multiple records.
+#'
+#' @param paths Character vector of DSS pathnames.
+#' @return A character vector with duplicate series condensed.
+#' @keywords internal
 dss_condense_catalog <- function(paths) {
   if (length(paths) < 2L) {
     return(paths)
@@ -64,7 +71,6 @@ dss_condense_catalog <- function(paths) {
   condensed$D[group_sizes[group_ids[first]] > 1L] <- "*"
   dss_parts_combine(condensed)
 }
-
 
 #' DSS Path To Parts
 #'
@@ -154,7 +160,14 @@ dss_parts_replace <- function(path, replacement = list()) {
   dss_parts_combine(parts)
 }
 
-
+#' Assert DSS Path Format
+#'
+#' Verify that every value is a non-missing character pathname containing
+#' exactly six slash-delimited DSS parts.
+#'
+#' @param path Character vector of DSS pathnames.
+#' @return `path`, invisibly.
+#' @keywords internal
 assert_path_format <- function(path) {
   if (!is.character(path) || anyNA(path) ||
       any(!grepl("^/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/$", path))) {
@@ -163,7 +176,13 @@ assert_path_format <- function(path) {
   invisible(path)
 }
 
-
+#' Assert DSS Path-Parts Format
+#'
+#' Verify that an object is a data frame containing all six DSS part columns.
+#'
+#' @param parts Object expected to be a DSS path-parts data frame.
+#' @return `parts`, invisibly.
+#' @keywords internal
 assert_parts_format <- function(parts) {
   if (!is.data.frame(parts)) {
     stop("'parts' must be a data frame.", call. = FALSE)
