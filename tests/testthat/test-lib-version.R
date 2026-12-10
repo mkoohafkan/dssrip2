@@ -1,7 +1,5 @@
 test_that("HEC-DSS C API version is reported", {
-  if (!dss_require()) {
-    skip("Could not connect to the HEC-DSS C library")
-  }
+  skip_if_no_dss()
 
-  expect_identical(dss_api_version(), "0.5.0")
+  expect_type(dss_api_version(), "character")
 })

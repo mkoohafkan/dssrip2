@@ -1,6 +1,4 @@
-HEC_DSS_SUPPORTED_VERSIONS = (
-  "7-JA-9"
-)
+HEC_DSS_SUPPORTED_VERSIONS <- ("7-JA-9")
 
 
 #' Supported DSS Library Versions
@@ -10,7 +8,7 @@ HEC_DSS_SUPPORTED_VERSIONS = (
 #' @return A vector of supported library versions.
 #'
 #' @export
-dss_supported_versions = function() {
+dss_supported_versions <- function() {
   HEC_DSS_SUPPORTED_VERSIONS
 }
 
@@ -28,37 +26,50 @@ dss_supported_versions = function() {
 #' @return Invisibly, the directory containing the extracted library.
 #'
 #' @export
-dss_install_libs = function(install_path,
-  version = dss_supported_versions(), overwrite = TRUE) {
-  if (!(requireNamespace("curl", quietly = TRUE) &&
-        requireNamespace("jsonlite", quietly = TRUE) &&
-        requireNamespace("digest", quietly = TRUE))) {
-    stop("Packages 'curl', 'jsonlite', and 'digest' must be installed ",
-      "in order to download HEC-DSS libraries.")
+dss_install_libs <- function(
+  install_path,
+  version = dss_supported_versions(),
+  overwrite = TRUE
+) {
+  if (
+    !(requireNamespace("curl", quietly = TRUE) &&
+      requireNamespace("jsonlite", quietly = TRUE) &&
+      requireNamespace("digest", quietly = TRUE))
+  ) {
+    stop(
+      "Packages 'curl', 'jsonlite', and 'digest' must be installed ",
+      "in order to download HEC-DSS libraries."
+    )
   }
 
-  if (length(version) != 1L || is.na(version) ||
-      !grepl("^[[:alnum:].-]+$", version)) {
+  if (
+    length(version) != 1L ||
+      is.na(version) ||
+      !grepl("^[[:alnum:].-]+$", version)
+  ) {
     stop("'version' must be a single version string.")
   }
   if (!(version %in% HEC_DSS_SUPPORTED_VERSIONS)) {
-    stop("'version' is not supported by this dssrip2 version. Supported ",
+    stop(
+      "'version' is not supported by this dssrip2 version. Supported ",
       "HEC-DSS versions: ",
-      paste(HEC_DSS_SUPPORTED_VERSIONS, collapse = ", "), ".")
+      paste(HEC_DSS_SUPPORTED_VERSIONS, collapse = ", "),
+      "."
+    )
   }
 
-  platform = dss_lib_platform()
-  artifact_version = paste(version, platform$classifier, sep = "-")
+  platform <- dss_lib_platform()
+  artifact_version <- paste(version, platform$classifier, sep = "-")
 
   if (missing(install_path)) {
-    install_path = dss_lib_default_dir()
+    install_path <- dss_lib_default_dir()
   }
-  install_path = normalizePath(install_path, winslash = "/", mustWork = FALSE)
+  install_path <- normalizePath(install_path, winslash = "/", mustWork = FALSE)
   if (dir.exists(install_path) && !isTRUE(overwrite)) {
     stop("Directory ", install_path, " already exists.")
   }
 
-  assets = asset_query_nexus(
+  assets <- asset_query_nexus(
     artifactId = "hecdss",
     repository = "maven-releases",
     group = "mil.army.usace.hec",
@@ -66,28 +77,32 @@ dss_install_libs = function(install_path,
     maven.extension = "zip"
   )
   if (nrow(assets) != 1L) {
-    stop("Could not find exactly one HEC-DSS C library archive for ",
-      artifact_version, ".")
+    stop(
+      "Could not find exactly one HEC-DSS C library archive for ",
+      artifact_version,
+      "."
+    )
   }
 
-  if (!dir.exists(install_path) &&
-      !dir.create(install_path, recursive = TRUE)) {
+  if (
+    !dir.exists(install_path) &&
+      !dir.create(install_path, recursive = TRUE)
+  ) {
     stop("Could not create directory ", install_path)
   }
 
-  archive = tempfile(fileext = ".zip")
+  archive <- tempfile(fileext = ".zip")
   on.exit(unlink(archive), add = TRUE)
   curl_get(assets$downloadURL[1], path = archive)
 
-  checksum = digest::digest(archive, algo = "sha1", file = TRUE)
-  if (!identical(tolower(checksum),
-      tolower(assets$checksum.sha1[1]))) {
+  checksum <- digest::digest(archive, algo = "sha1", file = TRUE)
+  if (!identical(tolower(checksum), tolower(assets$checksum.sha1[1]))) {
     stop("Error downloading HEC-DSS C library: SHA1 checksum mismatch.")
   }
 
   utils::unzip(archive, exdir = install_path)
 
-  library_path = file.path(install_path, platform$library)
+  library_path <- file.path(install_path, platform$library)
   if (!file.exists(library_path)) {
     stop("The HEC-DSS archive did not contain ", platform$library, ".")
   }
@@ -105,27 +120,35 @@ dss_install_libs = function(install_path,
 #' @param path Optional file path for streaming the response body to disk.
 #' @return A response returned by the `curl` package.
 #' @keywords internal
-curl_get = function(url, query = NULL, path = NULL) {
+curl_get <- function(url, query = NULL, path = NULL) {
   if (!is.null(query)) {
-    query_string = paste0(
+    query_string <- paste0(
       vapply(names(query), curl::curl_escape, character(1)),
       "=",
-      vapply(query, function(x) curl::curl_escape(as.character(x)),
-        character(1)),
+      vapply(
+        query,
+        function(x) curl::curl_escape(as.character(x)),
+        character(1)
+      ),
       collapse = "&"
     )
-    separator = if (grepl("?", url, fixed = TRUE)) "&" else "?"
-    url = paste0(url, separator, query_string)
+    separator <- if (grepl("?", url, fixed = TRUE)) "&" else "?"
+    url <- paste0(url, separator, query_string)
   }
 
-  response = if (is.null(path)) {
+  response <- if (is.null(path)) {
     curl::curl_fetch_memory(url)
   } else {
     curl::curl_fetch_disk(url, path)
   }
   if (response$status_code >= 400L) {
-    stop("HTTP request failed with status ", response$status_code, ": ",
-      url, call. = FALSE)
+    stop(
+      "HTTP request failed with status ",
+      response$status_code,
+      ": ",
+      url,
+      call. = FALSE
+    )
   }
   response
 }
@@ -145,11 +168,16 @@ curl_get = function(url, query = NULL, path = NULL) {
 #' @return A data frame containing asset coordinates, download URLs, and
 #'   checksums; an empty data frame if no assets match.
 #' @keywords internal
-asset_query_nexus = function(artifactId, repository = "maven-releases",
-  group = "", version = "", maven.extension = "jar",
+asset_query_nexus <- function(
+  artifactId,
+  repository = "maven-releases",
+  group = "",
+  version = "",
+  maven.extension = "jar",
   maven.classifier = "",
-  url = "https://www.hec.usace.army.mil/nexus/service/rest/v1/search/assets") {
-  query_params = list(
+  url = "https://www.hec.usace.army.mil/nexus/service/rest/v1/search/assets"
+) {
+  query_params <- list(
     repository = repository,
     group = group,
     version = version,
@@ -158,20 +186,24 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
     maven.classifier = maven.classifier
   )
 
-  response = curl_get(url, query = query_params)
-  contents = jsonlite::fromJSON(rawToChar(response$content),
-    simplifyVector = FALSE)
-  assets = contents$items
-  continuation_token = contents$continuationToken
+  response <- curl_get(url, query = query_params)
+  contents <- jsonlite::fromJSON(
+    rawToChar(response$content),
+    simplifyVector = FALSE
+  )
+  assets <- contents$items
+  continuation_token <- contents$continuationToken
   while (!is.null(continuation_token)) {
-    response = curl_get(
+    response <- curl_get(
       url,
       query = c(query_params, list(continuationToken = continuation_token))
     )
-    contents = jsonlite::fromJSON(rawToChar(response$content),
-      simplifyVector = FALSE)
-    assets = append(assets, contents$items)
-    continuation_token = contents$continuationToken
+    contents <- jsonlite::fromJSON(
+      rawToChar(response$content),
+      simplifyVector = FALSE
+    )
+    assets <- append(assets, contents$items)
+    continuation_token <- contents$continuationToken
   }
   if (length(assets) == 0L) {
     return(data.frame(
@@ -186,8 +218,8 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
     ))
   }
 
-  extract = function(item, key) {
-    value = item[[key]]
+  extract <- function(item, key) {
+    value <- item[[key]]
     if (is.null(value) || length(value) != 1L || is.na(value)) {
       stop("Nexus returned an asset without ", key, ".", call. = FALSE)
     }
@@ -199,16 +231,25 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
     version = vapply(assets, function(x) x$maven2$version, character(1)),
     id = vapply(assets, function(x) extract(x, "id"), character(1)),
     path = vapply(assets, function(x) extract(x, "path"), character(1)),
-    downloadURL = vapply(assets, function(x) extract(x, "downloadUrl"),
-      character(1)),
-    checksum.sha1 = vapply(assets, function(x) {
-      checksum = x$checksum$sha1
-      if (is.null(checksum) || length(checksum) != 1L || is.na(checksum)) {
-        stop("Nexus returned an asset without a SHA1 checksum.",
-          call. = FALSE)
-      }
-      checksum
-    }, character(1)),
+    downloadURL = vapply(
+      assets,
+      function(x) extract(x, "downloadUrl"),
+      character(1)
+    ),
+    checksum.sha1 = vapply(
+      assets,
+      function(x) {
+        checksum <- x$checksum$sha1
+        if (is.null(checksum) || length(checksum) != 1L || is.na(checksum)) {
+          stop(
+            "Nexus returned an asset without a SHA1 checksum.",
+            call. = FALSE
+          )
+        }
+        checksum
+      },
+      character(1)
+    ),
     stringsAsFactors = FALSE
   )
 }
@@ -220,23 +261,29 @@ asset_query_nexus = function(artifactId, repository = "maven-releases",
 #'
 #' @return A list with `classifier` and `library` elements.
 #' @keywords internal
-dss_lib_platform = function() {
-  os = tolower(Sys.info()[["sysname"]])
-  arch = tolower(R.version$arch)
+dss_lib_platform <- function() {
+  os <- tolower(Sys.info()[["sysname"]])
+  arch <- tolower(R.version$arch)
   if (os == "windows") {
-    platform = "win"
-    library = "hecdss.dll"
+    platform <- "win"
+    library <- "hecdss.dll"
   } else if (os == "linux") {
-    platform = "linux"
-    library = "libhecdss.so"
+    platform <- "linux"
+    library <- "libhecdss.so"
   } else {
-    stop("Prebuilt HEC-DSS C libraries are currently supported ",
-      "on Windows and Linux only.")
+    stop(
+      "Prebuilt HEC-DSS C libraries are currently supported ",
+      "on Windows and Linux only."
+    )
   }
-  if (.Machine$sizeof.pointer != 8L ||
-      !grepl("x86_64|amd64", arch)) {
-    stop("Prebuilt HEC-DSS C libraries are currently available ",
-      "for 64-bit x86_64 only.")
+  if (
+    .Machine$sizeof.pointer != 8L ||
+      !grepl("x86_64|amd64", arch)
+  ) {
+    stop(
+      "Prebuilt HEC-DSS C libraries are currently available ",
+      "for 64-bit x86_64 only."
+    )
   }
   list(
     classifier = paste(platform, "x86_64", sep = "-"),
@@ -251,11 +298,11 @@ dss_lib_platform = function() {
 #'
 #' @return A directory path.
 #' @keywords internal
-dss_lib_default_dir = function() {
+dss_lib_default_dir <- function() {
   if (.Platform$OS.type == "windows") {
-    user_dir = Sys.getenv("LOCALAPPDATA")
+    user_dir <- Sys.getenv("LOCALAPPDATA")
     if (!nzchar(user_dir)) {
-      user_dir = path.expand("~")
+      user_dir <- path.expand("~")
     }
     normalizePath(
       file.path(user_dir, "dssrip2", "hecdss"),

@@ -13,22 +13,29 @@
 #' @seealso [dss_read()] [dss_parts_split()] [dss_parts_combine()]
 #'   [dss_parts_replace()]
 #' @export
-dss_catalog <- function(filename, pattern = ".*", condensed = TRUE,
-                        rebuild = FALSE) {
+dss_catalog <- function(
+  filename,
+  pattern = ".*",
+  condensed = TRUE,
+  rebuild = FALSE
+) {
   if (!is.character(pattern) || length(pattern) != 1L || is.na(pattern)) {
-    stop("Argument 'pattern' must be a non-missing character scalar.",
-      call. = FALSE)
+    stop(
+      "Argument 'pattern' must be a non-missing character scalar.",
+      call. = FALSE
+    )
   }
-  if (!is.logical(condensed) || length(condensed) != 1L ||
-      is.na(condensed)) {
+  if (!is.logical(condensed) || length(condensed) != 1L || is.na(condensed)) {
     stop("Argument 'condensed' must be TRUE or FALSE.", call. = FALSE)
   }
   if (!is.logical(rebuild) || length(rebuild) != 1L || is.na(rebuild)) {
     stop("Argument 'rebuild' must be TRUE or FALSE.", call. = FALSE)
   }
   if (rebuild) {
-    warning("'rebuild' is not supported by the native HEC-DSS catalog API.",
-      call. = FALSE)
+    warning(
+      "'rebuild' is not supported by the native HEC-DSS catalog API.",
+      call. = FALSE
+    )
   }
 
   handle <- dss_file(filename)
@@ -62,8 +69,10 @@ dss_condense_catalog <- function(paths) {
   }
   parts <- dss_parts_split(paths)
   grouping_parts <- parts[DSS_PARTS[-4L]]
-  groups <- do.call(interaction, c(grouping_parts,
-    list(drop = TRUE, lex.order = TRUE)))
+  groups <- do.call(
+    interaction,
+    c(grouping_parts, list(drop = TRUE, lex.order = TRUE))
+  )
   group_ids <- as.integer(groups)
   first <- !duplicated(group_ids)
   condensed <- parts[first, , drop = FALSE]
@@ -100,8 +109,12 @@ dss_parts_split <- function(path, keep = FALSE) {
   }
   names(parts) <- DSS_PARTS
   if (keep) {
-    data.frame(path = path, parts, check.names = FALSE,
-      stringsAsFactors = FALSE)
+    data.frame(
+      path = path,
+      parts,
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
   } else {
     parts[DSS_PARTS]
   }
@@ -121,12 +134,15 @@ dss_parts_split <- function(path, keep = FALSE) {
 dss_parts_combine <- function(parts) {
   assert_parts_format(parts)
   part_values <- lapply(parts[DSS_PARTS], as.character)
-  invalid <- vapply(part_values, function(x) {
-    anyNA(x) || any(grepl("/", x, fixed = TRUE))
-  }, logical(1))
+  invalid <- vapply(
+    part_values,
+    function(x) {
+      anyNA(x) || any(grepl("/", x, fixed = TRUE))
+    },
+    logical(1)
+  )
   if (any(invalid)) {
-    stop("Path parts must not contain missing values or '/'.",
-      call. = FALSE)
+    stop("Path parts must not contain missing values or '/'.", call. = FALSE)
   }
   paste0("/", do.call(paste, c(part_values, sep = "/")), "/")
 }
@@ -150,8 +166,11 @@ dss_parts_replace <- function(path, replacement = list()) {
   }
   bad <- setdiff(names(replacement), DSS_PARTS)
   if (length(bad) > 0L) {
-    stop("Unrecognized path parts: ", paste(bad, collapse = ", "),
-      call. = FALSE)
+    stop(
+      "Unrecognized path parts: ",
+      paste(bad, collapse = ", "),
+      call. = FALSE
+    )
   }
   parts <- dss_parts_split(path)
   for (part in names(replacement)) {
@@ -169,8 +188,11 @@ dss_parts_replace <- function(path, replacement = list()) {
 #' @return `path`, invisibly.
 #' @keywords internal
 assert_path_format <- function(path) {
-  if (!is.character(path) || anyNA(path) ||
-      any(!grepl("^/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/$", path))) {
+  if (
+    !is.character(path) ||
+      anyNA(path) ||
+      any(!grepl("^/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/[^/]*/$", path))
+  ) {
     stop("Unexpected path formats.", call. = FALSE)
   }
   invisible(path)
@@ -189,8 +211,7 @@ assert_parts_format <- function(parts) {
   }
   missing <- setdiff(DSS_PARTS, names(parts))
   if (length(missing) > 0L) {
-    stop("Missing path parts: ", paste(missing, collapse = ", "),
-      call. = FALSE)
+    stop("Missing path parts: ", paste(missing, collapse = ", "), call. = FALSE)
   }
   invisible(parts)
 }

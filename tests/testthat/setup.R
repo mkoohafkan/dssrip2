@@ -1,4 +1,4 @@
-skip_if_no_dss = function() {
+skip_if_no_dss <- function() {
   skip_on_cran()
 
   if (isTRUE(dss_require())) {

@@ -43,18 +43,29 @@ dss_delete <- function(filename, path, full = TRUE, squeeze = FALSE) {
   }
   delete_paths <- paths[matched]
   if (length(delete_paths) == 0L) {
-    stop("Could not find pathname ", paste(path, collapse = ", "),
-      call. = FALSE)
+    stop(
+      "Could not find pathname ",
+      paste(path, collapse = ", "),
+      call. = FALSE
+    )
   }
 
   handle <- dss_file(filename)
   for (delete_path in delete_paths) {
     status <- dss_file_delete_cpp(
-      handle, delete_path, dss_lib_symbol("hec_dss_delete")
+      handle,
+      delete_path,
+      dss_lib_symbol("hec_dss_delete")
     )
     if (status != 0L) {
-      stop("Could not delete DSS record ", delete_path,
-        " (HEC-DSS status ", status, ").", call. = FALSE)
+      stop(
+        "Could not delete DSS record ",
+        delete_path,
+        " (HEC-DSS status ",
+        status,
+        ").",
+        call. = FALSE
+      )
     }
   }
   if (squeeze) {
@@ -72,13 +83,13 @@ dss_delete <- function(filename, path, full = TRUE, squeeze = FALSE) {
 #' @return One of `"grid"`, `"timeseries"`, or `"paired"`.
 #' @keywords internal
 dss_guess_container <- function(x) {
-  if (inherits(x, c("SpatRaster", "RasterLayer", "RasterStack",
-                    "RasterBrick"))) {
+  if (
+    inherits(x, c("SpatRaster", "RasterLayer", "RasterStack", "RasterBrick"))
+  ) {
     return("grid")
   }
   if (!is.data.frame(x) || ncol(x) < 2L) {
-    stop("'x' must be a data frame with at least two columns.",
-      call. = FALSE)
+    stop("'x' must be a data frame with at least two columns.", call. = FALSE)
   }
   if (inherits(x[[1L]], "POSIXct")) {
     "timeseries"
@@ -154,19 +165,30 @@ dss_write_attributes <- function(x, required) {
 #' @keywords internal
 dss_write_timeseries <- function(handle, x, path, path_parts) {
   if (ncol(x) != 2L || !is.numeric(x[[2L]])) {
-    stop("A time series must have a datetime column and one numeric ",
-      "value column.", call. = FALSE)
+    stop(
+      "A time series must have a datetime column and one numeric ",
+      "value column.",
+      call. = FALSE
+    )
   }
   attributes <- dss_write_attributes(x, c("type", "units"))
   type <- toupper(attributes$type)
   if (!(type %in% TSC_TYPES)) {
-    stop("Unsupported DSS time-series type '", attributes$type, "'.",
-      call. = FALSE)
+    stop(
+      "Unsupported DSS time-series type '",
+      attributes$type,
+      "'.",
+      call. = FALSE
+    )
   }
   interval <- toupper(path_parts$E)
   if (!(interval %in% TSC_INTERVALS)) {
-    stop("Unsupported DSS time-series interval '", path_parts$E, "'.",
-      call. = FALSE)
+    stop(
+      "Unsupported DSS time-series interval '",
+      path_parts$E,
+      "'.",
+      call. = FALSE
+    )
   }
 
   datetimes <- format_datetimes(x[[1L]])
@@ -175,8 +197,10 @@ dss_write_timeseries <- function(handle, x, path, path_parts) {
   }
   datetime_seconds <- as.double(datetimes)
   if (any(diff(datetime_seconds) <= 0)) {
-    stop("Time-series timestamps must be strictly increasing and unique.",
-      call. = FALSE)
+    stop(
+      "Time-series timestamps must be strictly increasing and unique.",
+      call. = FALSE
+    )
   }
 
   values <- na_to_dss_missing(as.double(x[[2L]]))
@@ -189,18 +213,38 @@ dss_write_timeseries <- function(handle, x, path, path_parts) {
     if (length(datetime_seconds) > 1L) {
       expected <- dss_expected_interval_seconds(interval)
       actual <- diff(datetime_seconds)
-      if (any(!vapply(actual, function(value) {
-        any(abs(value - expected) < 1e-6)
-      }, logical(1)))) {
-        stop("Time-series timestamps do not match the DSS interval '",
-          interval, "'.", call. = FALSE)
+      if (
+        any(
+          !vapply(
+            actual,
+            function(value) {
+              any(abs(value - expected) < 1e-6)
+            },
+            logical(1)
+          )
+        )
+      ) {
+        stop(
+          "Time-series timestamps do not match the DSS interval '",
+          interval,
+          "'.",
+          call. = FALSE
+        )
       }
     }
     start_date <- format(datetimes[[1L]], "%d%b%Y", tz = timezone)
     start_time <- format(datetimes[[1L]], "%H:%M:%S", tz = timezone)
     status <- dss_file_ts_store_regular_cpp(
-      handle, path, start_date, start_time, values, integer(),
-      0L, attributes$units, type, timezone,
+      handle,
+      path,
+      start_date,
+      start_time,
+      values,
+      integer(),
+      0L,
+      attributes$units,
+      type,
+      timezone,
       DSS_STORE_FLAG_REGULAR[["replace"]],
       dss_lib_symbol("hec_dss_tsStoreRegular")
     )
@@ -211,33 +255,56 @@ dss_write_timeseries <- function(handle, x, path, path_parts) {
       tz = timezone
     )
     timestamps <- datetime_seconds - as.double(irregular_origin)
-    if (any(!is.finite(timestamps)) ||
-        any(abs(timestamps - round(timestamps)) > 1e-6)) {
-      stop("Irregular time-series timestamps must have whole-second ",
-        "precision.", call. = FALSE)
+    if (
+      any(!is.finite(timestamps)) ||
+        any(abs(timestamps - round(timestamps)) > 1e-6)
+    ) {
+      stop(
+        "Irregular time-series timestamps must have whole-second ",
+        "precision.",
+        call. = FALSE
+      )
     }
     whole_seconds <- round(timestamps)
-    granularity <- if (all(whole_seconds %% 60 == 0) &&
-                       max(abs(whole_seconds)) %/% 60 <= .Machine$integer.max) {
+    granularity <- if (
+      all(whole_seconds %% 60 == 0) &&
+        max(abs(whole_seconds)) %/% 60 <= .Machine$integer.max
+    ) {
       60L
     } else {
       1L
     }
     time_values <- whole_seconds / granularity
     if (any(abs(time_values) > .Machine$integer.max)) {
-      stop("Irregular time-series timestamps exceed the native DSS time ",
-        "range.", call. = FALSE)
+      stop(
+        "Irregular time-series timestamps exceed the native DSS time ",
+        "range.",
+        call. = FALSE
+      )
     }
     status <- dss_file_ts_store_irregular_cpp(
-      handle, path, "01Jan1900", as.integer(time_values), granularity,
-      values, integer(), 0L, attributes$units, type, timezone,
+      handle,
+      path,
+      "01Jan1900",
+      as.integer(time_values),
+      granularity,
+      values,
+      integer(),
+      0L,
+      attributes$units,
+      type,
+      timezone,
       DSS_STORE_FLAG_IRREGULAR[["replace"]],
       dss_lib_symbol("hec_dss_tsStoreIrregular")
     )
   }
   if (status != 0L) {
-    stop("Could not write DSS time series (HEC-DSS status ", status, ").",
-      call. = FALSE)
+    stop(
+      "Could not write DSS time series (HEC-DSS status ",
+      status,
+      ").",
+      call. = FALSE
+    )
   }
   invisible(TRUE)
 }
@@ -280,16 +347,18 @@ dss_expected_interval_seconds <- function(interval) {
 #' @keywords internal
 dss_write_paired <- function(handle, x, path, path_parts) {
   if (!all(vapply(x, is.numeric, logical(1)))) {
-    stop("Paired-data ordinates and values must all be numeric.",
-      call. = FALSE)
+    stop("Paired-data ordinates and values must all be numeric.", call. = FALSE)
   }
   attributes <- dss_write_attributes(
-    x, c("xtype", "ytype", "xunits", "yunits")
+    x,
+    c("xtype", "ytype", "xunits", "yunits")
   )
   parameters <- strsplit(path_parts$C, "-", fixed = TRUE)[[1L]]
   if (length(parameters) < 2L) {
-    stop("Paired-data pathnames must have two parameters in the C part.",
-      call. = FALSE)
+    stop(
+      "Paired-data pathnames must have two parameters in the C part.",
+      call. = FALSE
+    )
   }
 
   number_curves <- ncol(x) - 1L
@@ -304,15 +373,26 @@ dss_write_paired <- function(handle, x, path, path_parts) {
   ordinates <- na_to_dss_missing(as.double(x[[1L]]))
   values <- na_to_dss_missing(as.double(as.matrix(x[-1L])))
   status <- dss_file_pd_store_cpp(
-    handle, path, ordinates, values, as.integer(number_curves),
-    attributes$xunits, attributes$xtype,
-    attributes$yunits, attributes$ytype,
-    labels, DSS_TIMEZONE,
+    handle,
+    path,
+    ordinates,
+    values,
+    as.integer(number_curves),
+    attributes$xunits,
+    attributes$xtype,
+    attributes$yunits,
+    attributes$ytype,
+    labels,
+    DSS_TIMEZONE,
     dss_lib_symbol("hec_dss_pdStore")
   )
   if (status != 0L) {
-    stop("Could not write DSS paired data (HEC-DSS status ", status, ").",
-      call. = FALSE)
+    stop(
+      "Could not write DSS paired data (HEC-DSS status ",
+      status,
+      ").",
+      call. = FALSE
+    )
   }
   invisible(TRUE)
 }

@@ -5,7 +5,6 @@
 #'
 #' @keywords internal
 check_data_type <- function(data_type) {
-
   data_type <- as.integer(data_type)
   if (!(data_type %in% DSS_DATA_TYPES)) {
     stop("Data type not recognized.")
@@ -20,8 +19,9 @@ check_data_type <- function(data_type) {
 #' @return A string.
 #'
 #' @keywords internal
-check_data_type_group = function(data_type) {
-  switch(check_data_type(data_type),
+check_data_type_group <- function(data_type) {
+  switch(
+    check_data_type(data_type),
     "Regular-interval time series" = "time series",
     "Regular-interval time series pattern" = "time series",
     "Regular-interval time series doubles" = "time series",
@@ -63,15 +63,19 @@ dss_read <- function(filename, path, full = TRUE) {
 
   assert_path_format(path)
   if (length(unique(dss_parts_replace(path, list(D = "")))) > 1L) {
-    stop("Multiple paths detected. Only single or ",
-      "condensed paths are supported.")
+    stop(
+      "Multiple paths detected. Only single or ",
+      "condensed paths are supported."
+    )
   } else {
     path <- path[[1L]]
   }
 
   handle <- dss_file(filename)
   data_type <- dss_file_data_type_cpp(
-    handle, path, dss_lib_symbol("hec_dss_dataType")
+    handle,
+    path,
+    dss_lib_symbol("hec_dss_dataType")
   )
 
   data_type_group <- check_data_type_group(data_type)
@@ -107,7 +111,9 @@ dss_read <- function(filename, path, full = TRUE) {
 #' @keywords internal
 dss_read_timeseries <- function(handle, path, full) {
   range <- dss_file_ts_range_cpp(
-    handle, path, as.integer(full),
+    handle,
+    path,
+    as.integer(full),
     dss_lib_symbol("hec_dss_tsGetDateTimeRange")
   )
   range_strings <- dss_ts_range_strings(range)
@@ -117,21 +123,28 @@ dss_read_timeseries <- function(handle, path, full) {
 
   if (!is.na(interval_seconds)) {
     elapsed_seconds <-
-      (range$last_julian - range$first_julian) * 86400 +
-      range$last_seconds - range$first_seconds
+      (range$last_julian - range$first_julian) *
+      86400 +
+      range$last_seconds -
+      range$first_seconds
     number_periods <- round(elapsed_seconds / interval_seconds)
-    if (!is.finite(number_periods) || number_periods < 0 ||
-        number_periods >= .Machine$integer.max) {
-      stop("Could not determine a valid time-series array size.",
-           call. = FALSE)
+    if (
+      !is.finite(number_periods) ||
+        number_periods < 0 ||
+        number_periods >= .Machine$integer.max
+    ) {
+      stop("Could not determine a valid time-series array size.", call. = FALSE)
     }
     array_size <- as.integer(number_periods + 1)
   }
 
   result <- dss_file_ts_retrieve_cpp(
-    handle, path,
-    range_strings$start_date, range_strings$start_time,
-    range_strings$end_date, range_strings$end_time,
+    handle,
+    path,
+    range_strings$start_date,
+    range_strings$start_time,
+    range_strings$end_date,
+    range_strings$end_time,
     array_size,
     dss_lib_symbol("hec_dss_tsGetSizes"),
     dss_lib_symbol("hec_dss_tsRetrieve")
@@ -178,15 +191,18 @@ dss_read_timeseries <- function(handle, path, full) {
 #' @keywords internal
 dss_read_paired <- function(handle, path) {
   result <- dss_file_pd_retrieve_cpp(
-    handle, path,
+    handle,
+    path,
     dss_lib_symbol("hec_dss_pdRetrieveInfo"),
     dss_lib_symbol("hec_dss_pdRetrieve")
   )
   path_parts <- dss_parts_split(path)
   parameters <- strsplit(path_parts$C, "-", fixed = TRUE)[[1L]]
   if (length(parameters) < 2L) {
-    stop("Paired-data pathnames must have two parameters in the C part.",
-         call. = FALSE)
+    stop(
+      "Paired-data pathnames must have two parameters in the C part.",
+      call. = FALSE
+    )
   }
 
   number_curves <- result$number_curves
@@ -198,14 +214,19 @@ dss_read_paired <- function(handle, path) {
     ncol = number_curves
   )
 
-  y_names <- if (length(result$labels) == number_curves &&
-                 any(nzchar(result$labels))) {
-    ifelse(nzchar(result$labels), result$labels,
-           if (number_curves > 1L) {
-             paste0(parameters[[2L]], "_", seq_len(number_curves))
-           } else {
-             parameters[[2L]]
-           })
+  y_names <- if (
+    length(result$labels) == number_curves &&
+      any(nzchar(result$labels))
+  ) {
+    ifelse(
+      nzchar(result$labels),
+      result$labels,
+      if (number_curves > 1L) {
+        paste0(parameters[[2L]], "_", seq_len(number_curves))
+      } else {
+        parameters[[2L]]
+      }
+    )
   } else {
     if (number_curves > 1L) {
       paste0(parameters[[2L]], "_", seq_len(number_curves))
@@ -242,7 +263,8 @@ dss_read_paired <- function(handle, path) {
 #' @keywords internal
 dss_read_grid <- function(handle, path) {
   info <- dss_file_grid_retrieve_cpp(
-    handle, path,
+    handle,
+    path,
     dss_lib_symbol("hec_dss_gridRetrieve")
   )
   grid <- matrix(
@@ -369,8 +391,10 @@ dss_interval_seconds <- function(interval) {
   }
   value <- unname(intervals[interval])
   if (length(value) == 0L || is.na(value)) {
-    stop(sprintf("Unsupported DSS time-series interval '%s'.", interval),
-         call. = FALSE)
+    stop(
+      sprintf("Unsupported DSS time-series interval '%s'.", interval),
+      call. = FALSE
+    )
   }
   as.integer(value)
 }
@@ -388,8 +412,10 @@ dss_parse_grid_datetime <- function(value) {
     strptime(value, format = "%d%b%Y:%H%M", tz = DSS_TIMEZONE)
   )
   if (is.na(result)) {
-    stop(sprintf("Could not parse DSS grid date/time '%s'.", value),
-         call. = FALSE)
+    stop(
+      sprintf("Could not parse DSS grid date/time '%s'.", value),
+      call. = FALSE
+    )
   }
   result
 }

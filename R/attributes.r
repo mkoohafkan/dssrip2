@@ -34,7 +34,9 @@ dss_add_attributes <- function(x, attributes_list = list()) {
   }
   requirements <- dss_attribute_requirements(x)
   dss_validate_attributes(
-    existing, requirements$required, requirements$optional
+    existing,
+    requirements$required,
+    requirements$optional
   )
   attr(x, "dss_attributes") <- existing
   x
@@ -75,27 +77,44 @@ dss_attribute_requirements <- function(x) {
 #' @param optional Additional permitted names.
 #' @return The validated `attributes` list.
 #' @keywords internal
-dss_validate_attributes <- function(attributes, required, optional = character()) {
+dss_validate_attributes <- function(
+  attributes,
+  required,
+  optional = character()
+) {
   if (!dss_is_named_list(attributes)) {
-    stop("'x' must have a named 'dss_attributes' list.",
-      call. = FALSE)
+    stop("'x' must have a named 'dss_attributes' list.", call. = FALSE)
   }
   missing <- setdiff(required, names(attributes))
   if (length(missing) > 0L) {
-    stop("Missing required attributes: ", paste(missing, collapse = ", "),
-      call. = FALSE)
+    stop(
+      "Missing required attributes: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
   }
   unrecognized <- setdiff(names(attributes), c(required, optional))
   if (length(unrecognized) > 0L) {
-    stop("Unrecognized attributes: ",
-      paste(unrecognized, collapse = ", "), call. = FALSE)
+    stop(
+      "Unrecognized attributes: ",
+      paste(unrecognized, collapse = ", "),
+      call. = FALSE
+    )
   }
   for (name in required) {
     value <- attributes[[name]]
-    if (!is.character(value) || length(value) != 1L || is.na(value) ||
-        !nzchar(value)) {
-      stop("DSS attribute '", name,
-        "' must be a non-empty character scalar.", call. = FALSE)
+    if (
+      !is.character(value) ||
+        length(value) != 1L ||
+        is.na(value) ||
+        !nzchar(value)
+    ) {
+      stop(
+        "DSS attribute '",
+        name,
+        "' must be a non-empty character scalar.",
+        call. = FALSE
+      )
     }
   }
   attributes
@@ -112,5 +131,5 @@ dss_validate_attributes <- function(attributes, required, optional = character()
 dss_is_named_list <- function(x) {
   is.list(x) &&
     (length(x) == 0L ||
-     (!is.null(names(x)) && !anyNA(names(x)) && all(nzchar(names(x)))))
+      (!is.null(names(x)) && !anyNA(names(x)) && all(nzchar(names(x)))))
 }

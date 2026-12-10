@@ -7,7 +7,7 @@
 #'
 "_PACKAGE"
 
-.onAttach = function(libname, pkgname) {
+.onAttach <- function(libname, pkgname) {
   if (!isTRUE(getOption("dss.autoconnect", FALSE))) {
     packageStartupMessage("Run dss_connect() to initialize.")
     return(invisible())
@@ -21,12 +21,13 @@
     error = function(e) {
       packageStartupMessage(
         "Automatic DSS connection could not be completed: ",
-        conditionMessage(e), ". Call dss_connect() manually to retry."
+        conditionMessage(e),
+        ". Call dss_connect() manually to retry."
       )
     }
   )
 }
 
-.onDetach = function() {
+.onDetach <- function() {
   dss_close_all()
 }

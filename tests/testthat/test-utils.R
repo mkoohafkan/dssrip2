@@ -1,7 +1,6 @@
 test_that("NA fill works", {
-
-  v1 = c(1L, 2L, NA, NA, 5L)
-  v2 = c(NA, NA, 3L, 4L, NA)
+  v1 <- c(1L, 2L, NA, NA, 5L)
+  v2 <- c(NA, NA, 3L, 4L, NA)
 
   expect_identical(na_fill(v1), c(1L, 2L, 2L, 2L, 5L))
   expect_identical(na_fill(v1, FALSE), c(1L, 2L, 5L, 5L, 5L))
@@ -13,7 +12,6 @@ test_that("NA fill works", {
 
 
 test_that("DSS timezone works", {
-
   expect_equal(dss_timezone(""), "Etc/GMT+0")
   expect_equal(dss_timezone(NULL), "Etc/GMT+0")
   expect_equal(dss_timezone(0), "Etc/GMT+0")
@@ -22,7 +20,6 @@ test_that("DSS timezone works", {
   expect_equal(dss_timezone(-3600e3), "Etc/GMT+1")
   expect_error(dss_timezone(Inf))
   expect_error(dss_timezone(NA))
-
 })
 
 
