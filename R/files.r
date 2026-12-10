@@ -241,27 +241,6 @@ dss_version <- function(filename) {
 }
 
 
-#' DSS File Conversion
-#'
-#' Attempt to convert between DSS file versions.
-#'
-#' @param filename A DSS file path.
-#' @param to The destination file path or version.
-#'
-#' @details The HEC-DSS C API used by this package supports DSS 7 only and
-#'   does not provide file-version conversion. Use HEC-DSSVue to convert DSS
-#'   files.
-#'
-#' @export
-dss_convert <- function(filename, to) {
-  stop(
-    "DSS version conversion is not supported by the HEC-DSS C API. ",
-    "Use HEC-DSSVue to convert DSS files.",
-    call. = FALSE
-  )
-}
-
-
 #' Close DSS File
 #'
 #' Close a DSS file. Closing files explicitly is optional; the package closes

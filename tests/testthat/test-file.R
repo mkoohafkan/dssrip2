@@ -107,7 +107,3 @@ test_that("DSS squeeze preserves cached file access", {
   expect_setequal(.store$list(), normalize_path(tf1, TRUE))
   expect_type(dss_file(tf1), "externalptr")
 })
-
-test_that("DSS version conversion is explicitly unsupported", {
-  expect_error(dss_convert("unused.dss", 6L), "conversion is not supported")
-})
