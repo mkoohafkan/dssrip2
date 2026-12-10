@@ -17,17 +17,13 @@ dss_read <- function(filename, path, full = TRUE) {
   }
 
   assert_path_format(path)
-  if (!full && length(path) != 1L) {
-    stop("Only one pathname can be read when 'full' is FALSE.",
-         call. = FALSE)
-  }
-  if (full &&
-      length(unique(dss_parts_replace(path, list(D = "")))) != 1L) {
-    stop("All pathnames must identify the same record series.",
-         call. = FALSE)
+  if (length(unique(dss_parts_replace(path, list(D = "")))) > 1L) {
+    stop("Multiple paths detected. Only single or ",
+      "condensed paths are supported.")
+  } else {
+    path <- path[[1L]]
   }
 
-  path <- path[[1L]]
   handle <- dss_file(filename)
   data_type <- dss_file_data_type_cpp(
     handle, path, dss_lib_symbol("hec_dss_dataType")
