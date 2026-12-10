@@ -1,3 +1,24 @@
+DSS_DATA_TYPES = c(
+  "Regular-interval time series" = 100L,
+  "Regular-interval time series pattern" = 101L,
+  "Regular-interval time series doubles" = 105L,
+  "Irregular-interval time series" = 110L,
+  "Irregular-interval time series pattern" = 111L,
+  "Irregular-interval time series doubles" = 115L,
+  "Paired Data" = 200L,
+  "Paired Data doubles" = 205L,
+  "Text Data" = 300L,
+  "Gridded - Undefined grid with time" = 400L,
+  "Gridded - Undefined grid" = 401L,
+  "Gridded - HRAP grid with time reference" = 410L,
+  "Gridded - HRAP grid" = 411L,
+  "Gridded - Albers with time reference" = 420L,
+  "Gridded - Albers" = 421L,
+  "Gridded - SHG with time reference" = 430L,
+  "Gridded - SHG" = 431L
+)
+
+
 TSC_TYPES = c("INST-VAL", "INST-CUM", "PER-AVER", "PER-CUM")
 
 TSC_INTERVALS = c(

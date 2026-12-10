@@ -1,3 +1,48 @@
+#' Determine record type from integer designation
+#'
+#' @param data_type An integer data type.
+#' @return A string.
+#'
+#' @keywords internal
+check_data_type <- function(data_type) {
+
+  data_type <- as.integer(data_type)
+  if (!(data_type %in% DSS_DATA_TYPES)) {
+    stop("Data type not recognized.")
+  }
+  names(DSS_DATA_TYPES)[data_type == DSS_DATA_TYPES]
+}
+
+
+#' Determine record type group from integer designation
+#'
+#' @param data_type An integer data type.
+#' @return A string.
+#'
+#' @keywords internal
+check_data_type_group = function(data_type) {
+  switch(check_data_type(data_type),
+    "Regular-interval time series" = "time series",
+    "Regular-interval time series pattern" = "time series",
+    "Regular-interval time series doubles" = "time series",
+    "Irregular-interval time series" = "time series",
+    "Irregular-interval time series pattern" = "time series",
+    "Irregular-interval time series doubles" = "time series",
+    "Paired Data" = "paired data",
+    "Paired Data doubles" = "paired data",
+    "Text Data" = "text data",
+    "Gridded - Undefined grid with time" = "gridded data",
+    "Gridded - Undefined grid" = "gridded data",
+    "Gridded - HRAP grid with time reference" = "gridded data",
+    "Gridded - HRAP grid" = "gridded data",
+    "Gridded - Albers with time reference" = "gridded data",
+    "Gridded - Albers" = "grid data",
+    "Gridded - SHG with time reference" = "gridded data",
+    "Gridded - SHG" = "gridded data"
+  )
+}
+
+
 #' Read data from a DSS file
 #'
 #' @param filename Name of the DSS file.
@@ -29,14 +74,16 @@ dss_read <- function(filename, path, full = TRUE) {
     handle, path, dss_lib_symbol("hec_dss_dataType")
   )
 
-  if (data_type %in% c(100L, 101L, 105L, 110L, 111L, 115L)) {
+  data_type_group <- check_data_type_group(data_type)
+
+  if (data_type_group == "time series") {
     if (full) {
       path <- dss_parts_replace(path, list(D = "*"))
     }
     dss_read_timeseries(handle, path, full)
-  } else if (data_type %in% c(200L, 205L)) {
+  } else if (data_type_group == "paired data") {
     dss_read_paired(handle, path)
-  } else if (data_type >= 400L && data_type < 500L) {
+  } else if (data_type_group == "gridded data") {
     dss_read_grid(handle, path)
   } else {
     stop(
