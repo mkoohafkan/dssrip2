@@ -96,12 +96,21 @@ static void *dss_symbol_address(cpp11::sexp symbol, const char *name) {
   return address;
 }
 
+template <typename Fn>
+inline Fn dss_symbol(
+    cpp11::sexp symbol,
+    const char* name)
+{
+  return reinterpret_cast<Fn>(
+      dss_symbol_address(symbol, name));
+}
+
 [[cpp11::register]]
 cpp11::writable::strings dss_file_api_version_cpp(
     cpp11::sexp version_symbol) {
   dss_api_version_fn version_fn =
-      reinterpret_cast<dss_api_version_fn>(
-          dss_symbol_address(version_symbol, "hec_dss_api_version"));
+    dss_symbol<dss_api_version_fn>(
+        version_symbol, "hec_dss_api_version");
   const char *version = version_fn();
   if (version == nullptr) {
     cpp11::stop("HEC-DSS returned a null C API version.");
@@ -116,8 +125,8 @@ cpp11::writable::strings dss_file_api_version_cpp(
 int dss_file_set_message_level_cpp(int message_level,
                                    cpp11::sexp set_value_symbol) {
   dss_set_value_fn set_value_fn =
-      reinterpret_cast<dss_set_value_fn>(
-          dss_symbol_address(set_value_symbol, "hec_dss_set_value"));
+      dss_symbol<dss_set_value_fn>(
+          set_value_symbol, "hec_dss_set_value");
   return set_value_fn("mlvl", message_level);
 }
 
@@ -186,11 +195,11 @@ cpp11::sexp dss_file_open_cpp(cpp11::strings filename,
                               cpp11::sexp open_symbol,
                               cpp11::sexp close_symbol) {
   dss_open_fn open_fn =
-      reinterpret_cast<dss_open_fn>(
-          dss_symbol_address(open_symbol, "hec_dss_open"));
+      dss_symbol<dss_open_fn>(
+          open_symbol, "hec_dss_open");
   dss_close_fn close_fn =
-      reinterpret_cast<dss_close_fn>(
-          dss_symbol_address(close_symbol, "hec_dss_close"));
+      dss_symbol<dss_close_fn>(
+          close_symbol, "hec_dss_close");
 
   std::unique_ptr<dss_file_handle> handle(
       new dss_file_handle(nullptr, close_fn));
@@ -217,10 +226,8 @@ int dss_file_version_cpp(
     cpp11::sexp version_symbol)
 {
   dss_get_version_fn version_fn =
-      reinterpret_cast<dss_get_version_fn>(
-          dss_symbol_address(
-              version_symbol,
-              "hec_dss_getVersion"));
+      dss_symbol<dss_get_version_fn>(
+              version_symbol, "hec_dss_getVersion");
 
   return version_fn(
       dss_get_handle(handle_sexp)->file);
@@ -231,15 +238,14 @@ cpp11::writable::strings dss_file_catalog_cpp(
     cpp11::sexp handle_sexp, cpp11::sexp catalog_symbol,
     cpp11::sexp record_count_symbol, cpp11::sexp max_path_size_symbol) {
   dss_catalog_fn catalog_fn =
-      reinterpret_cast<dss_catalog_fn>(
-          dss_symbol_address(catalog_symbol, "hec_dss_catalog"));
+      dss_symbol<dss_catalog_fn>(
+          catalog_symbol, "hec_dss_catalog");
   dss_record_count_fn record_count_fn =
-      reinterpret_cast<dss_record_count_fn>(
-          dss_symbol_address(record_count_symbol, "hec_dss_record_count"));
+      dss_symbol<dss_record_count_fn>(
+          record_count_symbol, "hec_dss_record_count");
   dss_max_path_size_fn max_path_size_fn =
-      reinterpret_cast<dss_max_path_size_fn>(
-          dss_symbol_address(max_path_size_symbol,
-                             "hec_dss_CONSTANT_MAX_PATH_SIZE"));
+      dss_symbol<dss_max_path_size_fn>(
+          max_path_size_symbol, "hec_dss_CONSTANT_MAX_PATH_SIZE");
 
   dss_file_handle *handle = dss_get_handle(handle_sexp);
   int count = record_count_fn(handle->file);
@@ -285,8 +291,8 @@ int dss_file_data_type_cpp(cpp11::sexp handle_sexp,
                            cpp11::strings pathname,
                            cpp11::sexp data_type_symbol) {
   dss_data_type_fn data_type_fn =
-      reinterpret_cast<dss_data_type_fn>(
-          dss_symbol_address(data_type_symbol, "hec_dss_dataType"));
+      dss_symbol<dss_data_type_fn>(
+          data_type_symbol, "hec_dss_dataType");
   return data_type_fn(dss_get_handle(handle_sexp)->file,
                       dss_pathname(pathname));
 }
@@ -296,8 +302,8 @@ cpp11::writable::list dss_file_ts_range_cpp(
     cpp11::sexp handle_sexp, cpp11::strings pathname, int full_set,
     cpp11::sexp range_symbol) {
   dss_ts_range_fn range_fn =
-      reinterpret_cast<dss_ts_range_fn>(
-          dss_symbol_address(range_symbol, "hec_dss_tsGetDateTimeRange"));
+      dss_symbol<dss_ts_range_fn>(
+          range_symbol, "hec_dss_tsGetDateTimeRange");
   int first_julian = 0;
   int first_seconds = 0;
   int last_julian = 0;
@@ -337,11 +343,11 @@ cpp11::writable::list dss_file_ts_retrieve_cpp(
     int requested_array_size, cpp11::sexp sizes_symbol,
     cpp11::sexp retrieve_symbol) {
   dss_ts_sizes_fn sizes_fn =
-      reinterpret_cast<dss_ts_sizes_fn>(
-          dss_symbol_address(sizes_symbol, "hec_dss_tsGetSizes"));
+      dss_symbol<dss_ts_sizes_fn>(
+          sizes_symbol, "hec_dss_tsGetSizes");
   dss_ts_retrieve_fn retrieve_fn =
-      reinterpret_cast<dss_ts_retrieve_fn>(
-          dss_symbol_address(retrieve_symbol, "hec_dss_tsRetrieve"));
+      dss_symbol<dss_ts_retrieve_fn>(
+          retrieve_symbol, "hec_dss_tsRetrieve");
   dss_file *file = dss_get_handle(handle_sexp)->file;
   const char *path = dss_pathname(pathname);
   const char *start_date = dss_optional_string(start_date_arg, "startDate");
@@ -447,11 +453,11 @@ cpp11::writable::list dss_file_pd_retrieve_cpp(
     cpp11::sexp handle_sexp, cpp11::strings pathname,
     cpp11::sexp info_symbol, cpp11::sexp retrieve_symbol) {
   dss_pd_retrieve_info_fn info_fn =
-      reinterpret_cast<dss_pd_retrieve_info_fn>(
-          dss_symbol_address(info_symbol, "hec_dss_pdRetrieveInfo"));
+      dss_symbol<dss_pd_retrieve_info_fn>(
+          info_symbol, "hec_dss_pdRetrieveInfo");
   dss_pd_retrieve_fn retrieve_fn =
-      reinterpret_cast<dss_pd_retrieve_fn>(
-          dss_symbol_address(retrieve_symbol, "hec_dss_pdRetrieve"));
+      dss_symbol<dss_pd_retrieve_fn>(
+          retrieve_symbol, "hec_dss_pdRetrieve");
   dss_file *file = dss_get_handle(handle_sexp)->file;
   const char *path = dss_pathname(pathname);
   const int metadata_size = 4096;
@@ -568,8 +574,8 @@ cpp11::writable::list dss_file_grid_retrieve_cpp(
     cpp11::sexp handle_sexp, cpp11::strings pathname,
     cpp11::sexp retrieve_symbol) {
   dss_grid_retrieve_fn retrieve_fn =
-      reinterpret_cast<dss_grid_retrieve_fn>(
-          dss_symbol_address(retrieve_symbol, "hec_dss_gridRetrieve"));
+      dss_symbol<dss_grid_retrieve_fn>(
+          retrieve_symbol, "hec_dss_gridRetrieve");
   dss_file *file = dss_get_handle(handle_sexp)->file;
   const char *path = dss_pathname(pathname);
   const int metadata_size = 4096;
@@ -716,8 +722,8 @@ cpp11::writable::list dss_file_grid_retrieve_cpp(
 int dss_file_squeeze_cpp(cpp11::strings filename,
                          cpp11::sexp squeeze_symbol) {
   dss_squeeze_fn squeeze_fn =
-      reinterpret_cast<dss_squeeze_fn>(
-          dss_symbol_address(squeeze_symbol, "hec_dss_squeeze"));
+      dss_symbol<dss_squeeze_fn>(
+          squeeze_symbol, "hec_dss_squeeze");
   return squeeze_fn(dss_filename(filename));
 }
 
@@ -729,8 +735,8 @@ int dss_file_ts_store_regular_cpp(
     cpp11::strings units, cpp11::strings type, cpp11::strings time_zone,
     int storage_flag, cpp11::sexp store_symbol) {
   dss_ts_store_regular_fn store_fn =
-      reinterpret_cast<dss_ts_store_regular_fn>(
-          dss_symbol_address(store_symbol, "hec_dss_tsStoreRegular"));
+      dss_symbol<dss_ts_store_regular_fn>(
+          store_symbol, "hec_dss_tsStoreRegular");
   std::vector<double> data = dss_copy_values(values, "values");
   std::vector<int> quality_data =
       dss_copy_integers(quality, "quality", true);
@@ -759,8 +765,8 @@ int dss_file_ts_store_irregular_cpp(
     cpp11::strings type, cpp11::strings time_zone, int storage_flag,
     cpp11::sexp store_symbol) {
   dss_ts_store_irregular_fn store_fn =
-      reinterpret_cast<dss_ts_store_irregular_fn>(
-          dss_symbol_address(store_symbol, "hec_dss_tsStoreIrregular"));
+      dss_symbol<dss_ts_store_irregular_fn>(
+          store_symbol, "hec_dss_tsStoreIrregular");
   std::vector<int> time_data = dss_copy_integers(times, "times", false);
   std::vector<double> data = dss_copy_values(values, "values");
   std::vector<int> quality_data =
@@ -796,8 +802,8 @@ int dss_file_pd_store_cpp(
     cpp11::strings labels, cpp11::strings time_zone,
     cpp11::sexp store_symbol) {
   dss_pd_store_fn store_fn =
-      reinterpret_cast<dss_pd_store_fn>(
-          dss_symbol_address(store_symbol, "hec_dss_pdStore"));
+      dss_symbol<dss_pd_store_fn>(
+          store_symbol, "hec_dss_pdStore");
   std::vector<double> ordinate_data =
       dss_copy_values(ordinates, "ordinates");
   std::vector<double> value_data = dss_copy_values(values, "values");
@@ -842,8 +848,8 @@ int dss_file_pd_store_cpp(
 int dss_file_delete_cpp(cpp11::sexp handle_sexp, cpp11::strings pathname,
                         cpp11::sexp delete_symbol) {
   dss_delete_fn delete_fn =
-      reinterpret_cast<dss_delete_fn>(
-          dss_symbol_address(delete_symbol, "hec_dss_delete"));
+      dss_symbol<dss_delete_fn>(
+          delete_symbol, "hec_dss_delete");
   return delete_fn(dss_get_handle(handle_sexp)->file,
                    dss_pathname(pathname));
 }
