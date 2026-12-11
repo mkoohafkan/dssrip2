@@ -236,8 +236,12 @@ dss_squeeze <- function(filename) {
 #'
 #' @export
 dss_version <- function(filename) {
-  dss_file(filename, exists = TRUE)
-  7L
+  handle <- dss_file(filename, exists = TRUE)
+
+  dss_file_version_cpp(
+    handle,
+    dss_lib_symbol("hec_dss_getVersion")
+  )
 }
 
 
@@ -259,6 +263,7 @@ dss_close <- function(filename) {
   }
   invisible(TRUE)
 }
+
 
 #' @rdname dss_close
 #'

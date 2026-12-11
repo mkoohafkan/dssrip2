@@ -16,6 +16,10 @@ dss_file_close_cpp <- function(handle_sexp) {
   .Call(`_dssrip2_dss_file_close_cpp`, handle_sexp)
 }
 
+dss_file_version_cpp <- function(handle_sexp, version_symbol) {
+  .Call(`_dssrip2_dss_file_version_cpp`, handle_sexp, version_symbol)
+}
+
 dss_file_catalog_cpp <- function(handle_sexp, catalog_symbol, record_count_symbol, max_path_size_symbol) {
   .Call(`_dssrip2_dss_file_catalog_cpp`, handle_sexp, catalog_symbol, record_count_symbol, max_path_size_symbol)
 }

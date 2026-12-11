@@ -11,6 +11,7 @@ typedef const char *(*dss_api_version_fn)();
 typedef int (*dss_set_value_fn)(const char *, int);
 typedef int (*dss_open_fn)(const char *, dss_file **);
 typedef int (*dss_close_fn)(dss_file *);
+typedef int (*dss_get_version_fn)(dss_file *);
 typedef int (*dss_squeeze_fn)(const char *);
 typedef int (*dss_record_count_fn)(dss_file *);
 typedef int (*dss_catalog_fn)(dss_file *, char *, int *, const char *, int,
@@ -208,6 +209,21 @@ cpp11::sexp dss_file_open_cpp(cpp11::strings filename,
 [[cpp11::register]]
 int dss_file_close_cpp(cpp11::sexp handle_sexp) {
   return dss_get_handle(handle_sexp)->close();
+}
+
+[[cpp11::register]]
+int dss_file_version_cpp(
+    cpp11::sexp handle_sexp,
+    cpp11::sexp version_symbol)
+{
+  dss_get_version_fn version_fn =
+      reinterpret_cast<dss_get_version_fn>(
+          dss_symbol_address(
+              version_symbol,
+              "hec_dss_getVersion"));
+
+  return version_fn(
+      dss_get_handle(handle_sexp)->file);
 }
 
 [[cpp11::register]]
