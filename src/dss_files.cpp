@@ -5,53 +5,54 @@
 #include <string>
 #include <vector>
 
-typedef struct dss_file dss_file;
+struct dss_file;
 
-typedef const char *(*dss_api_version_fn)();
-typedef int (*dss_set_value_fn)(const char *, int);
-typedef int (*dss_open_fn)(const char *, dss_file **);
-typedef int (*dss_close_fn)(dss_file *);
-typedef int (*dss_get_version_fn)(dss_file *);
-typedef int (*dss_squeeze_fn)(const char *);
-typedef int (*dss_record_count_fn)(dss_file *);
-typedef int (*dss_catalog_fn)(dss_file *, char *, int *, const char *, int,
-                              int);
-typedef int (*dss_max_path_size_fn)();
-typedef int (*dss_data_type_fn)(dss_file *, const char *);
-typedef int (*dss_delete_fn)(dss_file *, const char *);
-typedef int (*dss_ts_store_regular_fn)(
-    dss_file *, const char *, const char *, const char *, double *, int,
-    int *, int, const char *, int, int, const char *, const char *,
-    const char *, int);
-typedef int (*dss_ts_store_irregular_fn)(
-    dss_file *, const char *, const char *, int *, int, double *, int, int *,
-    int, const char *, int, int, const char *, const char *, const char *,
-    int);
-typedef int (*dss_pd_store_fn)(
-    dss_file *, const char *, double *, int, double *, int, int, int,
-    const char *, const char *, const char *, const char *, const char *, int,
-    const char *);
-typedef int (*dss_ts_sizes_fn)(dss_file *, const char *, const char *,
-                               const char *, const char *, const char *, int *,
-                               int *);
-typedef int (*dss_ts_range_fn)(dss_file *, const char *, int, int *, int *,
-                               int *, int *);
-typedef int (*dss_ts_retrieve_fn)(
-    dss_file *, const char *, const char *, const char *, const char *,
-    const char *, int *, double *, int, char *, int, int *, int *, int, int *,
-    int *, char *, int, char *, int, char *, int);
-typedef int (*dss_pd_retrieve_info_fn)(dss_file *, const char *, int *, int *,
-                                       char *, int, char *, int, char *, int,
-                                       char *, int, int *);
-typedef int (*dss_pd_retrieve_fn)(dss_file *, const char *, double *, int,
-                                  double *, int, int *, int *, char *, int,
-                                  char *, int, char *, int, char *, int, char *,
-                                  int, char *, int);
-typedef int (*dss_grid_retrieve_fn)(
-    dss_file *, const char *, int, int *, int *, int *, int *, int *, int *,
-    int *, int *, int *, int *, int *, char *, int, char *, int, char *, int,
-    char *, int, char *, int, float *, float *, float *, float *, float *,
-    float *, float *, float *, int, int *, float *, int);
+using dss_api_version_fn = const char *(*)();
+using dss_set_value_fn = int (*)(const char *, int);
+using dss_open_fn = int (*)(const char *, dss_file **);
+using dss_close_fn = int (*)(dss_file *);
+using dss_get_version_fn = int (*)(dss_file *);
+using dss_squeeze_fn = int (*)(const char *);
+using dss_record_count_fn = int (*)(dss_file *);
+using dss_catalog_fn =
+    int (*)(dss_file *, char *, int *, const char *, int, int);
+using dss_max_path_size_fn = int (*)();
+using dss_data_type_fn = int (*)(dss_file *, const char *);
+using dss_delete_fn = int (*)(dss_file *, const char *);
+using dss_ts_store_regular_fn =
+    int (*)(dss_file *, const char *, const char *, const char *, double *,
+            int, int *, int, const char *, int, int, const char *, const char *,
+            const char *, int);
+using dss_ts_store_irregular_fn =
+    int (*)(dss_file *, const char *, const char *, int *, int, double *, int,
+            int *, int, const char *, int, int, const char *, const char *,
+            const char *, int);
+using dss_pd_store_fn =
+    int (*)(dss_file *, const char *, double *, int, double *, int, int, int,
+            const char *, const char *, const char *, const char *, const char *,
+            int, const char *);
+using dss_ts_sizes_fn =
+    int (*)(dss_file *, const char *, const char *, const char *, const char *,
+            const char *, int *, int *);
+using dss_ts_range_fn =
+    int (*)(dss_file *, const char *, int, int *, int *, int *, int *);
+using dss_ts_retrieve_fn =
+    int (*)(dss_file *, const char *, const char *, const char *, const char *,
+            const char *, int *, double *, int, char *, int, int *, int *, int,
+            int *, int *, char *, int, char *, int, char *, int);
+using dss_pd_retrieve_info_fn =
+    int (*)(dss_file *, const char *, int *, int *, char *, int, char *, int,
+            char *, int, char *, int, int *);
+using dss_pd_retrieve_fn =
+    int (*)(dss_file *, const char *, double *, int, double *, int, int *, int *,
+            char *, int, char *, int, char *, int, char *, int, char *, int,
+            char *, int);
+using dss_grid_retrieve_fn =
+    int (*)(dss_file *, const char *, int, int *, int *, int *, int *, int *,
+            int *, int *, int *, int *, int *, int *, char *, int, char *, int,
+            char *, int, char *, int, char *, int, float *, float *, float *,
+            float *, float *, float *, float *, float *, int, int *, float *,
+            int);
 
 struct dss_file_handle {
   dss_file_handle(dss_file *file, dss_close_fn close_fn)
