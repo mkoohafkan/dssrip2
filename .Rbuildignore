@@ -15,6 +15,5 @@
 ^.*\\.map$
 ^.*\\.sym$
 
-^coverage$
 ^[.]?air[.]toml$
 ^\.vscode$

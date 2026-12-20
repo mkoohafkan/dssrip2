@@ -27,48 +27,8 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
-      - name: Test coverage and generate reports
-        run: |
-          cov <- covr::package_coverage(quiet = FALSE)
-          print(cov)
-
-          covr::to_cobertura(cov, filename = "cobertura.xml")
-          covr::badge(cov, "coverage.svg")
-          md <- covr::coverage_to_markdown(cov)
-          cat(
-            md,
-            file = Sys.getenv("GITHUB_STEP_SUMMARY"),
-            sep = "\n",
-            append = TRUE
-          )
-          writeLines(md, "coverage.md")
-        shell: Rscript {0}
-
-      - name: Show coverage summary
-        run: |
-          doc <- xml2::read_xml("cobertura.xml")
-          root <- xml2::xml_root(doc)
-
-          rate <- as.numeric(xml2::xml_attr(root, "line-rate"))
-          covered <- xml2::xml_attr(root, "lines-covered")
-          valid <- xml2::xml_attr(root, "lines-valid")
-
-          if (is.na(rate) || is.na(covered) || is.na(valid)) {
-            stop("Could not read coverage attributes from cobertura.xml")
-          }
-
-          summary <- sprintf(
-            "### Coverage\n\n**Line coverage:** %.1f%% (%s of %s lines)\n",
-            100 * rate, covered, valid
-          )
-
-          cat(summary)
-          write(
-            summary,
-            file = Sys.getenv("GITHUB_STEP_SUMMARY"),
-            append = TRUE
-          )
-        shell: Rscript {0}
+      - name: Run test coverage and generate reports
+        uses: mkoohafkan/r-test-coverage-markdown@v1
 
       - name: Prepare coverage files
         if: >-
