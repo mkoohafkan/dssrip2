@@ -31,10 +31,10 @@ test_that("native DSS times convert using the Julian base and granularity", {
   )
   times <- dss_times_to_posix(c(0L, 24L), info)
 
-  expect_s3_class(times, "POSIXct")
+  expect_s3_class(times, "POSIXdss")
   expect_identical(
-    format(times, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
-    c("1900-01-01 00:00:00", "1900-01-02 00:00:00")
+    format(times, tz = "UTC"),
+    c("31Dec1899 24:00:00", "01Jan1900 24:00:00")
   )
   large_time <- dss_times_to_posix(
     40000000L,
@@ -46,7 +46,7 @@ test_that("native DSS times convert using the Julian base and granularity", {
   )
   expect_identical(
     large_time,
-    as.POSIXct(2400000000, origin = DSS_ORIGIN, tz = "Etc/GMT+0")
+    as.POSIXdss(2400000000, origin = DSS_ORIGIN, tz = "Etc/GMT+0")
   )
   expect_error(dss_times_to_posix(1L, list(julian_base_date = 1L)))
   expect_error(dss_times_to_posix(

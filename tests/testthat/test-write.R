@@ -7,8 +7,8 @@ test_that("time series writing works", {
 
   d <- data.frame(
     datetime = seq(
-      as.POSIXct("2021-01-01", tz = "Etc/GMT+0"),
-      as.POSIXct("2021-01-05", tz = "Etc/GMT+0"),
+      as.POSIXdss("2021-01-01", tz = "Etc/GMT+0"),
+      as.POSIXdss("2021-01-05", tz = "Etc/GMT+0"),
       by = "1 day"
     ),
     flow = c(10, 12, NA, 13, 10) * 1000
@@ -34,7 +34,7 @@ test_that("time series writing works", {
   }
 
   irregular <- data.frame(
-    datetime = as.POSIXct(
+    datetime = as.POSIXdss(
       c("2021-01-01 00:00:00", "2021-01-02 01:00:00", "2021-01-04 00:00:00"),
       tz = "Etc/GMT+0"
     ),

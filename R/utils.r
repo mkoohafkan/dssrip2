@@ -51,7 +51,7 @@ dss_times_to_posix <- function(times, info) {
     timezone <- DSS_TIMEZONE
   }
   seconds <- julian_base_date * 86400 + as.double(times) * granularity
-  as.POSIXct(seconds, origin = DSS_ORIGIN, tz = timezone)
+  as.POSIXdss(seconds, origin = DSS_ORIGIN, tz = timezone)
 }
 
 
@@ -91,6 +91,10 @@ dss_timezone <- function(tzoffset) {
 #'
 #' @keywords internal
 format_datetimes <- function(x) {
+  if (inherits(x, "POSIXdss")) {
+    x <- as.POSIXct(x)
+  }
+
   if (!inherits(x, "POSIXct")) {
     warning(
       "Converting supplied timestamps to 'POSIXct' class, ",
