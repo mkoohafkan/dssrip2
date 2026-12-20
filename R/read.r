@@ -173,10 +173,14 @@ dss_read_timeseries <- function(handle, path, full) {
   )
   names(out) <- c("datetime", tolower(path_parts$C))
 
-  attr(out, "dss_attributes") <- list(
-    type = result$type,
-    units = result$units
+  out <- dss_add_attributes(
+    out,
+    list(
+      type = result$type,
+      units = result$units
+    )
   )
+
   out
 }
 
@@ -241,13 +245,16 @@ dss_read_paired <- function(handle, path) {
     check.names = FALSE
   )
   names(out) <- tolower(c(parameters[[1L]], y_names))
-  attr(out, "dss_attributes") <- list(
-    xparameter = parameters[[1L]],
-    yparameter = paste(parameters[-1L], collapse = "-"),
-    xtype = result$x_type,
-    ytype = result$y_type,
-    xunits = result$x_units,
-    yunits = result$y_units
+  out <- dss_add_attributes(
+    out,
+    list(
+      xparameter = parameters[[1L]],
+      yparameter = paste(parameters[-1L], collapse = "-"),
+      xtype = result$x_type,
+      ytype = result$y_type,
+      xunits = result$x_units,
+      yunits = result$y_units
+    )
   )
   out
 }
@@ -308,12 +315,16 @@ dss_read_grid <- function(handle, path) {
     if (info$is_interval != 0L) path_parts$E else path_parts$D
   )
   terra::time(raster) <- grid_time
-  attr(raster, "dss_attributes") <- list(
-    dataType = as.character(info$data_type),
-    dataUnits = info$data_units,
-    startTime = dss_parse_grid_datetime(path_parts$D),
-    endTime = dss_parse_grid_datetime(path_parts$E)
+  raster <- dss_add_attributes(
+    raster,
+    list(
+      dataType = as.character(info$data_type),
+      dataUnits = info$data_units,
+      startTime = dss_parse_grid_datetime(path_parts$D),
+      endTime = dss_parse_grid_datetime(path_parts$E)
+    )
   )
+
   raster
 }
 

@@ -8,7 +8,7 @@
 #'
 #' @export
 dss_attributes <- function(x) {
-  attr(x, "dss_attributes")
+  attr(x, "dss_attributes", exact = TRUE)
 }
 
 
