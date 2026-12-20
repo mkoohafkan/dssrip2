@@ -28,7 +28,7 @@ jobs:
           needs: coverage
 
       - name: Run test coverage and generate reports
-        uses: mkoohafkan/r-test-coverage-markdown@v1
+        uses: mkoohafkan/r-test-coverage-markdown@v2
 
       - name: Prepare coverage files
         if: >-
