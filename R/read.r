@@ -13,6 +13,19 @@ check_data_type <- function(data_type) {
 }
 
 
+#' Convert a DSS time range to numeric values
+#'
+#' @param range A list containing `first_julian`, `first_seconds`, `last_julian`, and `last_seconds`.
+#' @return A numeric vector of length 2, representing the start and end of the time range.
+#' @keywords internal
+range_to_numeric <- function(range) {
+  c(
+    range[["first_julian"]] + range[["first_seconds"]] / 86400,
+    range[["last_julian"]] + range[["last_seconds"]] / 86400
+  )
+}
+
+
 #' Determine record type group from integer designation
 #'
 #' @param data_type An integer data type.
@@ -48,15 +61,10 @@ check_data_type_group <- function(data_type) {
 #' @param filename Name of the DSS file.
 #' @param path A DSS pathname or a set of pathnames identifying the same
 #'   record series.
-#' @param full If \code{TRUE}, read the full dataset across D-part blocks;
-#'   otherwise read only the section specified by the D part.
 #' @return A data frame for time-series or paired data, or a \code{SpatRaster}
 #'   for grid data.
 #' @export
-dss_read <- function(filename, path, full = TRUE) {
-  if (!is.logical(full) || length(full) != 1L || is.na(full)) {
-    stop("'full' must be a single TRUE or FALSE value.", call. = FALSE)
-  }
+dss_read <- function(filename, path) {
   if (length(path) == 0L) {
     stop("At least one DSS pathname must be supplied.", call. = FALSE)
   }
@@ -81,10 +89,7 @@ dss_read <- function(filename, path, full = TRUE) {
   data_type_group <- check_data_type_group(data_type)
 
   if (data_type_group == "time series") {
-    if (full) {
-      path <- dss_parts_replace(path, list(D = "*"))
-    }
-    dss_read_timeseries(handle, path, full)
+    dss_read_timeseries(handle, path)
   } else if (data_type_group == "paired data") {
     dss_read_paired(handle, path)
   } else if (data_type_group == "gridded data") {
@@ -105,21 +110,59 @@ dss_read <- function(filename, path, full = TRUE) {
 #'
 #' @param handle Native DSS file handle.
 #' @param path A single DSS pathname.
-#' @param full Whether the retrieval spans the full series across D-part
-#'   blocks.
 #' @return A data frame with `datetime` and value columns.
 #' @keywords internal
-dss_read_timeseries <- function(handle, path, full) {
+dss_read_timeseries <- function(handle, path) {
   range <- dss_file_ts_range_cpp(
     handle,
     path,
-    as.integer(full),
+    as.integer(TRUE),
     dss_lib_symbol("hec_dss_tsGetDateTimeRange")
   )
   range_strings <- dss_ts_range_strings(range)
   path_parts <- dss_parts_split(path)
   interval_seconds <- dss_interval_seconds(path_parts$E)
   array_size <- -1L
+
+  if (path_parts[["D"]] == "*") {
+    # full set, continue
+  } else if (grepl("^[0-9]{2}[A-z]{3}[0-9]{4}$", path_parts[["D"]])) {
+    date_julian <- dss_date_to_julian_cpp(
+      path_parts[["D"]],
+      dss_lib_symbol("hec_dss_dateToJulian")
+    )
+    new_range <- list(
+      first_julian = date_julian,
+      first_seconds = 0L,
+      last_julian = date_julian,
+      last_seconds = 0L
+    )
+    # CHECK RANGE
+    range_strings <- dss_ts_range_strings(new_range)
+    path <- dss_parts_replace(path, list(D = "*"))
+  } else if (
+    grepl(
+      "^[0-9]{2}[A-z]{3}[0-9]{4}\\s*-\\s*[0-9]{2}[A-z]{3}[0-9]{4}$",
+      path_parts[["D"]]
+    )
+  ) {
+    dates <- unlist(strsplit(path_parts[["D"]], "\\s*-\\s*"))
+    julians <- sapply(
+      dates,
+      dss_date_to_julian_cpp,
+      date_symbol = dss_lib_symbol("hec_dss_dateToJulian")
+    )
+    new_range <- list(
+      first_julian = julians[[1]],
+      first_seconds = 0L,
+      last_julian = julians[[2]],
+      last_seconds = 0L
+    )
+    # CHECK RANGE
+    range_strings <- dss_ts_range_strings(new_range)
+  } else {
+    # continue
+  }
 
   if (!is.na(interval_seconds)) {
     elapsed_seconds <-
@@ -133,7 +176,10 @@ dss_read_timeseries <- function(handle, path, full) {
         number_periods < 0 ||
         number_periods >= .Machine$integer.max
     ) {
-      stop("Could not determine a valid time-series array size.", call. = FALSE)
+      stop(
+        "Could not determine a valid time-series array size.",
+        call. = FALSE
+      )
     }
     array_size <- as.integer(number_periods + 1)
   }

@@ -3,39 +3,60 @@ skip_if_no_dss()
 test_that("timeseries read works", {
   on.exit(dss_close_all(), add = TRUE)
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
-  path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01JAN2012/1DAY/USGS/"
+  path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/*/1DAY/USGS/"
+
   # default behavior
   ts1 <- dss_read(exfile, path)
   expect_s3_class(ts1, "data.frame")
   expect_identical(nrow(ts1), 24107L)
   expect_identical(names(ts1), c("datetime", "flow"))
-  expect_identical(names(ts1), c("datetime", "flow"))
-  # cheeck full vs. not
-  ts1_full <- dss_read(exfile, path, FALSE)
-  expect_s3_class(ts1_full, "data.frame")
-  expect_identical(nrow(ts1_full), 274L)
-  expect_identical(names(ts1), names(ts1_full))
+
+  # test single date
+  path1d <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/03DEC1999/1DAY/USGS/"
+  ts1d <- dss_read(exfile, path1d)
+  expect_identical(nrow(ts1d), 1L)
+  expect_identical(ts1d$datetime, as.POSIXdss("1999-12-03", tz = "Etc/GMT+0"))
+
+  # test date range
+  path1r <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01DEC1999 - 05DEC1999/1DAY/USGS/"
+  ts1r <- dss_read(exfile, path1r)
+  expect_identical(nrow(ts1r), 5L)
+  expect_identical(
+    min(ts1r$datetime),
+    as.POSIXdss("1999-12-01", tz = "Etc/GMT+0")
+  )
+  expect_identical(
+    max(ts1r$datetime),
+    as.POSIXdss("1999-12-05", tz = "Etc/GMT+0")
+  )
 
   # test missing values and timestamps
-  path2 <- "/BRANDYWINE CREEK/WILMINGTON, DE/GAGE HEIGHT/01AUG2012/15MIN/USGS/"
-  ts2 <- dss_read(exfile, path2, TRUE)
-  expect_s3_class(ts2[[1]], "POSIXct")
+  path2 <- "/BRANDYWINE CREEK/WILMINGTON, DE/GAGE HEIGHT/*/15MIN/USGS/"
+  ts2 <- dss_read(exfile, path2)
+  expect_s3_class(ts2[[1]], "POSIXdss")
   expect_type(ts2[[2]], "double")
   expect_identical(nrow(ts2), 2881L)
   expect_identical(sum(is.na(ts2[[2]])), 9L)
-  ts2_wildcard <- dss_read(
-    exfile,
-    dss_parts_replace(path2, list(D = "*")),
-    TRUE
-  )
-  expect_identical(ts2_wildcard, ts2)
 
   # irregular time series
   path3 <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW-ANNUAL PEAK//IR-CENTURY/USGS/"
   ts3 <- dss_read(exfile, path3)
   expect_identical(nrow(ts3), 67L)
-  expect_s3_class(ts3[[1]], "POSIXct")
+  expect_s3_class(ts3[[1]], "POSIXdss")
   expect_identical(names(ts3), c("datetime", "flow-annual peak"))
+})
+
+
+test_that("date range timeseries read works", {
+  on.exit(dss_close_all(), add = TRUE)
+  exfile <- system.file("extdata/example.dss", package = "dssrip2")
+  path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01OCT2001 - 30SEP2002/1DAY/USGS/"
+  # default behavior
+  ts1 <- dss_read(exfile, path)
+  expect_s3_class(ts1, "data.frame")
+  expect_identical(nrow(ts1), 365L)
+  expect_identical(names(ts1), c("datetime", "flow"))
+  expect_identical(names(ts1), c("datetime", "flow"))
 })
 
 

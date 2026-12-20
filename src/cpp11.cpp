@@ -41,10 +41,10 @@ extern "C" SEXP _dssrip2_dss_file_version_cpp(SEXP handle_sexp, SEXP version_sym
   END_CPP11
 }
 // dss_files.cpp
-cpp11::writable::strings dss_file_catalog_cpp(cpp11::sexp handle_sexp, cpp11::sexp catalog_symbol, cpp11::sexp record_count_symbol, cpp11::sexp max_path_size_symbol);
-extern "C" SEXP _dssrip2_dss_file_catalog_cpp(SEXP handle_sexp, SEXP catalog_symbol, SEXP record_count_symbol, SEXP max_path_size_symbol) {
+cpp11::writable::strings dss_file_catalog_cpp(cpp11::sexp handle_sexp, cpp11::sexp catalog_symbol, cpp11::strings path_filter, cpp11::sexp record_count_symbol, cpp11::sexp max_path_size_symbol);
+extern "C" SEXP _dssrip2_dss_file_catalog_cpp(SEXP handle_sexp, SEXP catalog_symbol, SEXP path_filter, SEXP record_count_symbol, SEXP max_path_size_symbol) {
   BEGIN_CPP11
-    return cpp11::as_sexp(dss_file_catalog_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(handle_sexp), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(catalog_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(record_count_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(max_path_size_symbol)));
+    return cpp11::as_sexp(dss_file_catalog_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(handle_sexp), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(catalog_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(path_filter), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(record_count_symbol), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(max_path_size_symbol)));
   END_CPP11
 }
 // dss_files.cpp
@@ -59,6 +59,13 @@ cpp11::writable::list dss_file_ts_range_cpp(cpp11::sexp handle_sexp, cpp11::stri
 extern "C" SEXP _dssrip2_dss_file_ts_range_cpp(SEXP handle_sexp, SEXP pathname, SEXP full_set, SEXP range_symbol) {
   BEGIN_CPP11
     return cpp11::as_sexp(dss_file_ts_range_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(handle_sexp), cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(pathname), cpp11::as_cpp<cpp11::decay_t<int>>(full_set), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(range_symbol)));
+  END_CPP11
+}
+// dss_files.cpp
+int dss_date_to_julian_cpp(cpp11::strings date_arg, cpp11::sexp date_symbol);
+extern "C" SEXP _dssrip2_dss_date_to_julian_cpp(SEXP date_arg, SEXP date_symbol) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(dss_date_to_julian_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(date_arg), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(date_symbol)));
   END_CPP11
 }
 // dss_files.cpp
@@ -120,8 +127,9 @@ extern "C" SEXP _dssrip2_dss_file_delete_cpp(SEXP handle_sexp, SEXP pathname, SE
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
+    {"_dssrip2_dss_date_to_julian_cpp",          (DL_FUNC) &_dssrip2_dss_date_to_julian_cpp,           2},
     {"_dssrip2_dss_file_api_version_cpp",        (DL_FUNC) &_dssrip2_dss_file_api_version_cpp,         1},
-    {"_dssrip2_dss_file_catalog_cpp",            (DL_FUNC) &_dssrip2_dss_file_catalog_cpp,             4},
+    {"_dssrip2_dss_file_catalog_cpp",            (DL_FUNC) &_dssrip2_dss_file_catalog_cpp,             5},
     {"_dssrip2_dss_file_close_cpp",              (DL_FUNC) &_dssrip2_dss_file_close_cpp,               1},
     {"_dssrip2_dss_file_data_type_cpp",          (DL_FUNC) &_dssrip2_dss_file_data_type_cpp,           3},
     {"_dssrip2_dss_file_delete_cpp",             (DL_FUNC) &_dssrip2_dss_file_delete_cpp,              3},

@@ -9,30 +9,30 @@ test_that("native DSS catalog retrieval works", {
   all_paths_c <- dss_catalog(exfile, pattern = "*", condensed = TRUE)
   paths1 <- dss_catalog(
     exfile,
-    pattern = "^/BRANDYWINE CREEK/.*/$",
+    pattern = "/*/*/*Stage*/*/*/*/",
     condensed = FALSE
   )
   paths1_c <- dss_catalog(
     exfile,
-    pattern = "^/BRANDYWINE CREEK/.*/$",
+    pattern = "/*/*/*Stage*/*/*/*/",
     condensed = TRUE
   )
   paths2 <- dss_catalog(
     exfile,
-    pattern = "^/.*/.*/.*/.*/IR-CENTURY/.*$",
+    pattern = "/*/*/*/*/IR-CENTURY/*/",
     condensed = FALSE
   )
   paths2_c <- dss_catalog(
     exfile,
-    pattern = "^/.*/.*/.*/.*/IR-CENTURY/.*$",
+    pattern = "/*/*/*/*/IR-CENTURY/*/",
     condensed = TRUE
   )
 
   expect_identical(length(all_paths), 75L)
   expect_identical(length(all_paths_c), 6L)
 
-  expect_identical(length(paths1), 75L)
-  expect_identical(length(paths1_c), 6L)
+  expect_identical(length(paths1), 3L)
+  expect_identical(length(paths1_c), 2L)
   expect_identical(all(paths1 %in% all_paths), TRUE)
   expect_identical(all(paths1 %in% all_paths_c), FALSE)
   expect_identical(all(paths1_c %in% all_paths_c), TRUE)

@@ -15,10 +15,14 @@
 #' @export
 dss_catalog <- function(
   filename,
-  pattern = ".*",
+  pattern = "*",
   condensed = TRUE,
   rebuild = FALSE
 ) {
+  if (!identical(pattern, "*")) {
+    assert_path_format(pattern)
+  }
+
   if (!is.character(pattern) || length(pattern) != 1L || is.na(pattern)) {
     stop(
       "Argument 'pattern' must be a non-missing character scalar.",
@@ -42,17 +46,15 @@ dss_catalog <- function(
   paths <- dss_file_catalog_cpp(
     handle,
     dss_lib_symbol("hec_dss_catalog"),
+    pattern,
     dss_lib_symbol("hec_dss_record_count"),
     dss_lib_symbol("hec_dss_CONSTANT_MAX_PATH_SIZE")
   )
   if (condensed) {
     paths <- dss_condense_catalog(paths)
   }
-  if (identical(pattern, "*")) {
-    return(paths)
-  }
 
-  paths[grepl(pattern, paths, ignore.case = TRUE)]
+  paths
 }
 
 #' Condense a DSS Catalog

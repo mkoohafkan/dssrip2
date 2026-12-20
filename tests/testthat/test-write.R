@@ -211,7 +211,7 @@ test_that("deleting records works", {
   expect_identical(
     dss_catalog(
       tf,
-      dss_parts_replace(path2, list(D = ".*")),
+      dss_parts_replace(path2, list(D = "*")),
       condensed = FALSE
     ),
     "/Another Fake Creek/Fake Town/FLOW/01Jan2021/1Day/FAKE/"

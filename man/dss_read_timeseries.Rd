@@ -4,15 +4,12 @@
 \alias{dss_read_timeseries}
 \title{Read a DSS Time Series}
 \usage{
-dss_read_timeseries(handle, path, full)
+dss_read_timeseries(handle, path)
 }
 \arguments{
 \item{handle}{Native DSS file handle.}
 
 \item{path}{A single DSS pathname.}
-
-\item{full}{Whether the retrieval spans the full series across D-part
-blocks.}
 }
 \value{
 A data frame with \code{datetime} and value columns.

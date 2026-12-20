@@ -36,6 +36,9 @@ using dss_ts_sizes_fn =
             const char *, int *, int *);
 using dss_ts_range_fn =
     int (*)(dss_file *, const char *, int, int *, int *, int *, int *);
+using dss_date_to_ymd_fn =
+    int (*)(const char *date, int *year, int *month, int *day);
+using dss_date_to_julian_fn = int(*)(const char *date);
 using dss_ts_retrieve_fn =
     int (*)(dss_file *, const char *, const char *, const char *, const char *,
             const char *, int *, double *, int, char *, int, int *, int *, int,
@@ -237,6 +240,7 @@ int dss_file_version_cpp(
 [[cpp11::register]]
 cpp11::writable::strings dss_file_catalog_cpp(
     cpp11::sexp handle_sexp, cpp11::sexp catalog_symbol,
+    cpp11::strings path_filter,
     cpp11::sexp record_count_symbol, cpp11::sexp max_path_size_symbol) {
   dss_catalog_fn catalog_fn =
       dss_symbol<dss_catalog_fn>(
@@ -256,7 +260,7 @@ cpp11::writable::strings dss_file_catalog_cpp(
   if (count == 0) {
     return cpp11::writable::strings(static_cast<R_xlen_t>(0));
   }
-
+  const char *path = dss_pathname(path_filter);
   int path_size = max_path_size_fn();
   if (path_size <= 0) {
     cpp11::stop("Invalid maximum DSS pathname size: %d.", path_size);
@@ -266,7 +270,7 @@ cpp11::writable::strings dss_file_catalog_cpp(
       static_cast<size_t>(count) * static_cast<size_t>(path_size), '\0');
   std::vector<int> record_types(static_cast<size_t>(count));
   int path_count = catalog_fn(handle->file, path_buffer.data(),
-                              record_types.data(), nullptr, count, path_size);
+                              record_types.data(), path, count, path_size);
   if (path_count < 0) {
     cpp11::stop("Could not retrieve DSS catalog (status %d).", path_count);
   }
@@ -335,6 +339,52 @@ cpp11::writable::list dss_file_ts_range_cpp(
                     "last_seconds"};
   return result;
 }
+
+
+cpp11::writable::list dss_date_to_ymd_cpp(
+cpp11::strings date_arg, cpp11::sexp date_symbol) {
+
+    dss_date_to_ymd_fn date_convert_fn =
+        dss_symbol<dss_date_to_ymd_fn>(
+            date_symbol, "hec_dss_dateToYearMonthDay");
+  int year = 0;
+  int month = 0;
+  int day = 0;
+  const char *date = dss_required_string(date_arg, "date");
+  int status = date_convert_fn(date, &year,
+                               &month, &day);
+    if (status != 0) {
+        cpp11::stop("Could not parse date "
+                "(HEC-DSS status %d).",
+                status);
+    }
+  cpp11::writable::integers out_year(1);
+  cpp11::writable::integers out_month(1);
+  cpp11::writable::integers out_day(1);
+  out_year[0] = year;
+  out_month[0] = month;
+  out_day[0] = day;
+  cpp11::writable::list result(3);
+  result[0] = cpp11::as_sexp(out_year);
+  result[1] = cpp11::as_sexp(out_month);
+  result[2] = cpp11::as_sexp(out_day);
+  result.names() = {"year", "month", "day"};
+  return result;
+
+}
+
+
+[[cpp11::register]]
+int dss_date_to_julian_cpp(
+cpp11::strings date_arg, cpp11::sexp date_symbol) {
+
+    const char *date = dss_required_string(date_arg, "date");
+    dss_date_to_julian_fn date_convert_fn =
+        dss_symbol<dss_date_to_julian_fn>(
+            date_symbol, "hec_dss_dateToJulian");
+    return date_convert_fn(date);
+}
+
 
 [[cpp11::register]]
 cpp11::writable::list dss_file_ts_retrieve_cpp(

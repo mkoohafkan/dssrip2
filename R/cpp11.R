@@ -20,8 +20,8 @@ dss_file_version_cpp <- function(handle_sexp, version_symbol) {
   .Call(`_dssrip2_dss_file_version_cpp`, handle_sexp, version_symbol)
 }
 
-dss_file_catalog_cpp <- function(handle_sexp, catalog_symbol, record_count_symbol, max_path_size_symbol) {
-  .Call(`_dssrip2_dss_file_catalog_cpp`, handle_sexp, catalog_symbol, record_count_symbol, max_path_size_symbol)
+dss_file_catalog_cpp <- function(handle_sexp, catalog_symbol, path_filter, record_count_symbol, max_path_size_symbol) {
+  .Call(`_dssrip2_dss_file_catalog_cpp`, handle_sexp, catalog_symbol, path_filter, record_count_symbol, max_path_size_symbol)
 }
 
 dss_file_data_type_cpp <- function(handle_sexp, pathname, data_type_symbol) {
@@ -30,6 +30,10 @@ dss_file_data_type_cpp <- function(handle_sexp, pathname, data_type_symbol) {
 
 dss_file_ts_range_cpp <- function(handle_sexp, pathname, full_set, range_symbol) {
   .Call(`_dssrip2_dss_file_ts_range_cpp`, handle_sexp, pathname, full_set, range_symbol)
+}
+
+dss_date_to_julian_cpp <- function(date_arg, date_symbol) {
+  .Call(`_dssrip2_dss_date_to_julian_cpp`, date_arg, date_symbol)
 }
 
 dss_file_ts_retrieve_cpp <- function(handle_sexp, pathname, start_date_arg, start_time_arg, end_date_arg, end_time_arg, requested_array_size, sizes_symbol, retrieve_symbol) {

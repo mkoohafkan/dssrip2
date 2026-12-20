@@ -4,16 +4,13 @@
 \alias{dss_read}
 \title{Read data from a DSS file}
 \usage{
-dss_read(filename, path, full = TRUE)
+dss_read(filename, path)
 }
 \arguments{
 \item{filename}{Name of the DSS file.}
 
 \item{path}{A DSS pathname or a set of pathnames identifying the same
 record series.}
-
-\item{full}{If \code{TRUE}, read the full dataset across D-part blocks;
-otherwise read only the section specified by the D part.}
 }
 \value{
 A data frame for time-series or paired data, or a \code{SpatRaster}
