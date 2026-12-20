@@ -7,7 +7,11 @@
 [![Codecov test coverage](https://raw.githubusercontent.com/mkoohafkan/dssrip2/refs/heads/gh-test-coverage/coverage.svg)](https://raw.githubusercontent.com/mkoohafkan/dssrip2/refs/heads/gh-test-coverage/coverage.md)
 <!-- badges: end -->
 
-`dssrip2` is an R interface to the native HEC-DSS C API. It supports
+`dssrip2` is an R interface to the native
+[HEC-DSS C API](https://www.hec.usace.army.mil/confluence/dssdocs/dsscprogrammer)
+(source code available [on GitHub](https://github.com/HydrologicEngineeringCenter/hec-dss/)).
+
+It supports
 reading time series, paired data, and grids, and writing time series and
 paired data.
 
