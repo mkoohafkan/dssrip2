@@ -22,9 +22,4 @@ export(dss_supported_versions)
 export(dss_version)
 export(dss_write)
 export(na_fill)
-importFrom(lubridate,
-  as_datetime,
-  force_tz,
-  tz
-)
 useDynLib(dssrip2, .registration = TRUE)

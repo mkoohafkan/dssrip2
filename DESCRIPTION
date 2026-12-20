@@ -15,12 +15,11 @@ BugReports: https://github.com/mkoohafkan/dssrip2/issues
 Depends:
     R (>= 3.6)
 Imports:
-    terra (>= 1.5),
-    lubridate (>= 1.9),
     utils
 LinkingTo:
     cpp11 (>= 0.4.7)
 Suggests:
+    terra (>= 1.5),
     knitr (>= 1.26),
     rmarkdown (>= 2.0),
     testthat (>= 3.0.0),

@@ -89,7 +89,6 @@ dss_timezone <- function(tzoffset) {
 #' @param x A vector to be coerced to datetimes
 #' @return A vector of datetimes.
 #'
-#' @importFrom lubridate as_datetime tz force_tz
 #' @keywords internal
 format_datetimes <- function(x) {
   if (!inherits(x, "POSIXct")) {
@@ -99,15 +98,15 @@ format_datetimes <- function(x) {
       DSS_TIMEZONE,
       call. = FALSE
     )
-    fx <- as_datetime(x, tz = DSS_TIMEZONE)
-  } else if (!nzchar(tz(x))) {
+    fx <- as.POSIXct(x, tz = DSS_TIMEZONE)
+  } else if (!nzchar(attr(x, "tzone"))) {
     warning(
       "No timezone specified for supplied timestamps, ",
       "using ",
       DSS_TIMEZONE,
       call. = FALSE
     )
-    fx <- force_tz(x, tzone = DSS_TIMEZONE)
+    fx <- as.POSIXct(format(x), tz = DSS_TIMEZONE)
   } else {
     fx <- x
   }

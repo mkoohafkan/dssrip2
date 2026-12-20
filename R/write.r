@@ -204,8 +204,8 @@ dss_write_timeseries <- function(handle, x, path, path_parts) {
   }
 
   values <- na_to_dss_missing(as.double(x[[2L]]))
-  timezone <- lubridate::tz(datetimes)
-  if (is.na(timezone) || !nzchar(timezone)) {
+  timezone <- attr(datetimes, "tzone", exact = TRUE)
+  if (is.null(timezone) || is.na(timezone) || !nzchar(timezone)) {
     timezone <- DSS_TIMEZONE
   }
   regular <- !grepl("^IR-", interval)

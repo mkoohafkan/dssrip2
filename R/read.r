@@ -262,6 +262,10 @@ dss_read_paired <- function(handle, path) {
 #' @return A `terra::SpatRaster`.
 #' @keywords internal
 dss_read_grid <- function(handle, path) {
+  if (!requireNamespace("terra", quietly = TRUE)) {
+    stop("The 'terra' package is required to read DSS grids.", call. = FALSE)
+  }
+
   info <- dss_file_grid_retrieve_cpp(
     handle,
     path,
