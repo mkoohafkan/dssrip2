@@ -20,15 +20,15 @@ LinkingTo:
     cpp11 (>= 0.4.7)
 Suggests:
     terra (>= 1.5),
+    tibble (>= 3.2),
+    curl (>= 7.0),
+    jsonlite (>= 1.9),
+    digest (>= 0.6),
     knitr (>= 1.26),
     rmarkdown (>= 2.0),
     testthat (>= 3.0.0),
-    tibble (>= 3.2),
-    curl,
-    jsonlite,
-    digest (>= 0.6)
+    withr (>= 2.5)
 VignetteBuilder: knitr
-SystemRequirements: HEC-DSS C library (DSS 7)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
