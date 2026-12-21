@@ -15,8 +15,10 @@ check_data_type <- function(data_type) {
 
 #' Convert a DSS time range to numeric values
 #'
-#' @param range A list containing `first_julian`, `first_seconds`, `last_julian`, and `last_seconds`.
-#' @return A numeric vector of length 2, representing the start and end of the time range.
+#' @param range A list containing `first_julian`, `first_seconds`,
+#'   `last_julian`, and `last_seconds`.
+#' @return A numeric vector of length 2, representing the
+#'   start and end of the time range.
 #' @keywords internal
 range_to_numeric <- function(range) {
   c(
@@ -133,9 +135,9 @@ dss_read_timeseries <- function(handle, path) {
     )
     new_range <- list(
       first_julian = date_julian,
-      first_seconds = 0L,
+      first_seconds = 86400L,
       last_julian = date_julian,
-      last_seconds = 0L
+      last_seconds = 86400L
     )
     # CHECK RANGE
     range_strings <- dss_ts_range_strings(new_range)
@@ -154,11 +156,10 @@ dss_read_timeseries <- function(handle, path) {
     )
     new_range <- list(
       first_julian = julians[[1]],
-      first_seconds = 0L,
+      first_seconds = 86400L,
       last_julian = julians[[2]],
-      last_seconds = 0L
+      last_seconds = 86400L
     )
-    # CHECK RANGE
     range_strings <- dss_ts_range_strings(new_range)
   } else {
     # continue

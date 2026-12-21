@@ -57,6 +57,14 @@ test_that("date range timeseries read works", {
   expect_identical(nrow(ts1), 365L)
   expect_identical(names(ts1), c("datetime", "flow"))
   expect_identical(names(ts1), c("datetime", "flow"))
+  expect_identical(
+    min(ts1$datetime),
+    as.POSIXdss("2001-10-01 24:00:00", tz = "Etc/GMT+0")
+  )
+  expect_identical(
+    max(ts1$datetime),
+    as.POSIXdss("2002-09-30 24:00:00", tz = "Etc/GMT+0")
+  )
 })
 
 
