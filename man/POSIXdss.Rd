@@ -5,11 +5,17 @@
 \alias{as.POSIXdss}
 \alias{POSIXdss-class}
 \alias{format.POSIXdss}
+\alias{as.POSIXdss.default}
+\alias{as.POSIXdss.Date}
 \alias{seq.POSIXdss}
 \alias{as.POSIXct.POSIXdss}
 \title{POSIXdss Date-Time Objects}
 \usage{
 as.POSIXdss(x, ...)
+
+\method{as.POSIXdss}{default}(x, ...)
+
+\method{as.POSIXdss}{Date}(x, ...)
 
 \method{format}{POSIXdss}(x, format = "\%d\%b\%Y \%H:\%M:\%S", ...)
 

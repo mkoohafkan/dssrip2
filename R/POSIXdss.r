@@ -25,13 +25,27 @@
 #'
 #' @name POSIXdss
 #' @aliases POSIXdss-class format.POSIXdss
-#' @export
+#'@export
 as.POSIXdss <- function(x, ...) {
+  UseMethod("as.POSIXdss")
+}
+
+
+#' @rdname POSIXdss
+#' @export
+as.POSIXdss.default <- function(x, ...) {
   if (!inherits(x, "POSIXct")) {
     x <- as.POSIXct(x, ...)
   }
   class(x) <- c("POSIXdss", class(x))
   x
+}
+
+
+#' @rdname POSIXdss
+#' @export
+as.POSIXdss.Date <- function(x, ...) {
+  as.POSIXdss.default(x + 1)
 }
 
 

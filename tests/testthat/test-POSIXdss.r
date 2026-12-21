@@ -11,6 +11,28 @@ test_that("as.POSIXdss preserves POSIXct values and timezone", {
   expect_identical(attr(dss, "tzone"), attr(x, "tzone"))
 })
 
+
+test_that("as.POSIXdss handles character input", {
+  x <- c("2021-01-01 00:00:00", "2021-01-01 12:30:00")
+  dss <- as.POSIXdss(x, tz = "UTC")
+
+  expect_s3_class(dss, "POSIXdss")
+  expect_identical(as.numeric(dss), as.numeric(as.POSIXct(x, tz = "UTC")))
+  expect_identical(
+    attr(dss, "tzone"),
+    attr(as.POSIXct(x, tz = "UTC"), "tzone")
+  )
+})
+
+
+test_that("as.POSIXdss interprets 24:00 as midnight", {
+  expect_equal(
+    as.POSIXdss("2026-02-01 00:00:00", tz = "UTC"),
+    as.POSIXct("2026-02-01 00:00:00", tz = "UTC")
+  )
+})
+
+
 test_that("midnights display as 24:00 on the preceding date", {
   x <- as.POSIXct(
     c(
@@ -27,6 +49,7 @@ test_that("midnights display as 24:00 on the preceding date", {
   )
 })
 
+
 test_that("non-midnight values retain the POSIXct display", {
   x <- as.POSIXct(
     c("2021-01-01 12:30:00", "2021-01-02 23:59:59"),
@@ -38,6 +61,7 @@ test_that("non-midnight values retain the POSIXct display", {
     format.POSIXct(x, format = "%d%b%Y %H:%M:%S")
   )
 })
+
 
 test_that("formatting uses the stored timezone, not the local timezone", {
   withr::local_envvar(c(TZ = "America/Los_Angeles"))
@@ -57,8 +81,21 @@ test_that("formatting uses the stored timezone, not the local timezone", {
   )
 })
 
+
 test_that("format rejects unsupported formats", {
   x <- as.POSIXdss(as.POSIXct("2021-01-01", tz = "UTC"))
 
   expect_error(format(x, "%Y-%m-%d"))
+})
+
+
+test_that("Date coercion to POSIXdss assumes midnight", {
+  x <- as.Date(c("2021-01-01", "2021-01-02"))
+  dss <- as.POSIXdss(x, tz = "UTC")
+
+  expect_s3_class(dss, "POSIXdss")
+  expect_identical(
+    as.numeric(dss),
+    as.numeric(as.POSIXct(paste(x, "24:00:00"), tz = "UTC"))
+  )
 })
