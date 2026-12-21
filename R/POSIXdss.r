@@ -44,6 +44,14 @@ as.POSIXdss.default <- function(x, ...) {
 
 #' @rdname POSIXdss
 #' @export
+as.POSIXdss.character <- function(x, ...) {
+  x <- gsub("^([0-9]{4}-[0-9]{2}-[0-9]{2})$", "\\1 24:00:00", x)
+  as.POSIXdss.default(x, ...)
+}
+
+
+#' @rdname POSIXdss
+#' @export
 as.POSIXdss.Date <- function(x, ...) {
   as.POSIXdss.default(x + 1)
 }

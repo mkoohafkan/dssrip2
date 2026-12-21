@@ -99,3 +99,18 @@ test_that("Date coercion to POSIXdss assumes midnight", {
     as.numeric(as.POSIXct(paste(x, "24:00:00"), tz = "UTC"))
   )
 })
+
+
+test_that("as.POSIXdss handles mixed date and timestamp character input", {
+  x <- c("2026-01-02", "2025-01-02 04:30", "2025-03-03 00:00:00")
+  dss <- as.POSIXdss(x, tz = "UTC")
+
+  expect_s3_class(dss, "POSIXdss")
+  expect_identical(
+    as.numeric(dss),
+    as.numeric(as.POSIXct(
+      c("2026-01-02 24:00:00", "2025-01-02 04:30", "2025-03-03 00:00:00"),
+      tz = "UTC"
+    ))
+  )
+})

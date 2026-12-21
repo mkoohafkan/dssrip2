@@ -2,6 +2,7 @@
 
 S3method(as.POSIXct,POSIXdss)
 S3method(as.POSIXdss,Date)
+S3method(as.POSIXdss,character)
 S3method(as.POSIXdss,default)
 S3method(format,POSIXdss)
 S3method(seq,POSIXdss)

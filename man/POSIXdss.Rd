@@ -6,6 +6,7 @@
 \alias{POSIXdss-class}
 \alias{format.POSIXdss}
 \alias{as.POSIXdss.default}
+\alias{as.POSIXdss.character}
 \alias{as.POSIXdss.Date}
 \alias{seq.POSIXdss}
 \alias{as.POSIXct.POSIXdss}
@@ -14,6 +15,8 @@
 as.POSIXdss(x, ...)
 
 \method{as.POSIXdss}{default}(x, ...)
+
+\method{as.POSIXdss}{character}(x, ...)
 
 \method{as.POSIXdss}{Date}(x, ...)
 
