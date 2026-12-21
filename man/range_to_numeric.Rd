@@ -7,10 +7,12 @@
 range_to_numeric(range)
 }
 \arguments{
-\item{range}{A list containing \code{first_julian}, \code{first_seconds}, \code{last_julian}, and \code{last_seconds}.}
+\item{range}{A list containing \code{first_julian}, \code{first_seconds},
+\code{last_julian}, and \code{last_seconds}.}
 }
 \value{
-A numeric vector of length 2, representing the start and end of the time range.
+A numeric vector of length 2, representing the
+start and end of the time range.
 }
 \description{
 Convert a DSS time range to numeric values
