@@ -34,10 +34,17 @@ extern "C" SEXP _dssrip2_dss_file_close_cpp(SEXP handle_sexp) {
   END_CPP11
 }
 // dss_files.cpp
-int dss_file_version_cpp(cpp11::sexp handle_sexp, cpp11::sexp version_symbol);
-extern "C" SEXP _dssrip2_dss_file_version_cpp(SEXP handle_sexp, SEXP version_symbol) {
+int dss_get_version_cpp(cpp11::sexp handle_sexp, cpp11::sexp version_symbol);
+extern "C" SEXP _dssrip2_dss_get_version_cpp(SEXP handle_sexp, SEXP version_symbol) {
   BEGIN_CPP11
-    return cpp11::as_sexp(dss_file_version_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(handle_sexp), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(version_symbol)));
+    return cpp11::as_sexp(dss_get_version_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(handle_sexp), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(version_symbol)));
+  END_CPP11
+}
+// dss_files.cpp
+int dss_get_file_version_cpp(cpp11::strings filename, cpp11::sexp file_version_symbol);
+extern "C" SEXP _dssrip2_dss_get_file_version_cpp(SEXP filename, SEXP file_version_symbol) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(dss_get_file_version_cpp(cpp11::as_cpp<cpp11::decay_t<cpp11::strings>>(filename), cpp11::as_cpp<cpp11::decay_t<cpp11::sexp>>(file_version_symbol)));
   END_CPP11
 }
 // dss_files.cpp
@@ -143,7 +150,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_dssrip2_dss_file_ts_retrieve_cpp",        (DL_FUNC) &_dssrip2_dss_file_ts_retrieve_cpp,         9},
     {"_dssrip2_dss_file_ts_store_irregular_cpp", (DL_FUNC) &_dssrip2_dss_file_ts_store_irregular_cpp, 13},
     {"_dssrip2_dss_file_ts_store_regular_cpp",   (DL_FUNC) &_dssrip2_dss_file_ts_store_regular_cpp,   12},
-    {"_dssrip2_dss_file_version_cpp",            (DL_FUNC) &_dssrip2_dss_file_version_cpp,             2},
+    {"_dssrip2_dss_get_file_version_cpp",        (DL_FUNC) &_dssrip2_dss_get_file_version_cpp,         2},
+    {"_dssrip2_dss_get_version_cpp",             (DL_FUNC) &_dssrip2_dss_get_version_cpp,              2},
     {NULL, NULL, 0}
 };
 }

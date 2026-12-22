@@ -12,6 +12,7 @@ using dss_set_value_fn = int (*)(const char *, int);
 using dss_open_fn = int (*)(const char *, dss_file **);
 using dss_close_fn = int (*)(dss_file *);
 using dss_get_version_fn = int (*)(dss_file *);
+using dss_get_file_version_fn = int (*)(const char *);
 using dss_squeeze_fn = int (*)(const char *);
 using dss_record_count_fn = int (*)(dss_file *);
 using dss_catalog_fn =
@@ -225,7 +226,7 @@ int dss_file_close_cpp(cpp11::sexp handle_sexp) {
 }
 
 [[cpp11::register]]
-int dss_file_version_cpp(
+int dss_get_version_cpp(
     cpp11::sexp handle_sexp,
     cpp11::sexp version_symbol)
 {
@@ -236,6 +237,21 @@ int dss_file_version_cpp(
   return version_fn(
       dss_get_handle(handle_sexp)->file);
 }
+
+
+[[cpp11::register]]
+int dss_get_file_version_cpp(
+    cpp11::strings filename,
+    cpp11::sexp file_version_symbol)
+{
+  dss_get_file_version_fn get_file_version_fn =
+      dss_symbol<dss_get_file_version_fn>(
+              file_version_symbol, "hec_dss_getFileVersion");
+
+  return get_file_version_fn(
+      dss_filename(filename));
+}
+
 
 [[cpp11::register]]
 cpp11::writable::strings dss_file_catalog_cpp(

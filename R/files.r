@@ -1,3 +1,5 @@
+DSS_SUPPORTED_FILE_VERSIONS <- c(7L)
+
 #' DSS File Store
 #'
 #' The `dssrip2` file store manages native DSS file handles.
@@ -48,6 +50,7 @@
 }
 .store <- .file_store()
 
+
 #' Open a Native DSS File
 #'
 #' Open a file through the HEC-DSS C API and translate the DSS 6 status into
@@ -58,6 +61,9 @@
 #' @keywords internal
 dss_open_file <- function(filename) {
   assert_dss_connected()
+  if (!grepl("\\.dss$", filename, ignore.case = TRUE)) {
+    stop(basename(filename), " is not a DSS file", call. = FALSE)
+  }
   tryCatch(
     dss_file_open_cpp(
       filename,
@@ -172,18 +178,17 @@ dss_file <- function(filename, exists = TRUE) {
 #' @export
 dss_create <- function(filename, version = 7L) {
   assert_dss_connected()
-  version_number <- suppressWarnings(as.numeric(version))
-  if (
-    length(version_number) != 1L ||
-      is.na(version_number) ||
-      !is.finite(version_number) ||
-      version_number != 7
-  ) {
+  if (length(version) != 1L) {
+    stop("Version must be a single value.", call. = FALSE)
+  } else if (!version %in% DSS_SUPPORTED_FILE_VERSIONS) {
     stop(
-      "Only DSS version 7 is supported by the HEC-DSS C library.",
+      "DSS version ",
+      version,
+      " files are not supported by the HEC-DSS C library.",
       call. = FALSE
     )
   }
+
   if (file.exists(filename)) {
     stop("File ", filename, " already exists.", call. = FALSE)
   }
@@ -237,8 +242,7 @@ dss_squeeze <- function(filename) {
 #' @export
 dss_version <- function(filename) {
   handle <- dss_file(filename, exists = TRUE)
-
-  dss_file_version_cpp(
+  dss_get_version_cpp(
     handle,
     dss_lib_symbol("hec_dss_getVersion")
   )
