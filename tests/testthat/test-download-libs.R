@@ -36,18 +36,17 @@ test_that("dss_install_libs downloads the native library", {
   skip_if_not_installed("jsonlite")
   skip_if_not_installed("digest")
 
-  install_dir <- tempfile("dssrip2-hecdss-")
-  on.exit(unlink(install_dir, recursive = TRUE), add = TRUE)
-
-  installed <- normalizePath(dss_install_libs(install_dir), winslash = "/")
-
-  expect_identical(
-    installed,
-    normalizePath(install_dir, winslash = "/", mustWork = TRUE)
-  )
-  expect_true(file.exists(file.path(install_dir, dss_lib_platform()$library)))
-  expect_error(
-    dss_install_libs(install_dir, overwrite = FALSE),
-    "already exists"
-  )
+  withr::with_tempdir({
+    dir.create("libdir")
+    installed <- normalizePath(dss_install_libs("libdir"), winslash = "/")
+    expect_identical(
+      installed,
+      normalizePath("libdir", winslash = "/", mustWork = TRUE)
+    )
+    expect_true(file.exists(file.path("libdir", dss_lib_platform()$library)))
+    expect_error(
+      dss_install_libs("libdir", overwrite = FALSE),
+      "already exists"
+    )
+  })
 })

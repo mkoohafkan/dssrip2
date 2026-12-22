@@ -1,8 +1,7 @@
 test_that("native DSS catalog retrieval works", {
-  skip_on_cran()
   skip_if_no_dss()
 
-  on.exit(dss_close_all(), add = TRUE)
+  withr::defer(dss_close_all())
 
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   all_paths <- dss_catalog(exfile, pattern = "*", condensed = FALSE)

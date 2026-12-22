@@ -1,5 +1,3 @@
-skip_if_no_dss()
-
 test_that("DSS metadata can be added to time-series and paired data", {
   ts <- data.frame(
     datetime = as.POSIXct("2021-01-01", tz = "Etc/GMT+0"),
@@ -28,7 +26,9 @@ test_that("DSS metadata can be added to time-series and paired data", {
 })
 
 test_that("time-series reads retain native DSS attributes", {
-  on.exit(dss_close_all(), add = TRUE)
+  skip_if_no_dss()
+  withr::defer(dss_close_all())
+
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01JAN2012/1DAY/USGS/"
 
@@ -41,7 +41,9 @@ test_that("time-series reads retain native DSS attributes", {
 })
 
 test_that("paired-data reads retain native DSS attributes", {
-  on.exit(dss_close_all(), add = TRUE)
+  skip_if_no_dss()
+  withr::defer(dss_close_all())
+
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   path <- paste0(
     "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW-STAGE///",

@@ -1,7 +1,7 @@
 skip_if_no_dss()
 
 test_that("timeseries read works", {
-  on.exit(dss_close_all(), add = TRUE)
+  withr::defer(dss_close_all())
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/*/1DAY/USGS/"
 
@@ -48,7 +48,7 @@ test_that("timeseries read works", {
 
 
 test_that("date range timeseries read works", {
-  on.exit(dss_close_all(), add = TRUE)
+  withr::defer(dss_close_all())
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW/01OCT2001 - 30SEP2002/1DAY/USGS/"
   # default behavior
@@ -69,7 +69,7 @@ test_that("date range timeseries read works", {
 
 
 test_that("paired data read works", {
-  on.exit(dss_close_all(), add = TRUE)
+  withr::defer(dss_close_all())
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   path <- "/BRANDYWINE CREEK/WILMINGTON, DE/FLOW-STAGE///GENERATED DATA PAIRS/"
   pd <- dss_read(exfile, path)
@@ -83,7 +83,7 @@ test_that("paired data read works", {
 
 test_that("grid data read works", {
   skip("need to create grid example")
-  on.exit(dss_close_all(), add = TRUE)
+  withr::defer(dss_close_all())
   exfile <- system.file("extdata/example.dss", package = "dssrip2")
   #  path = "/SHG/LCOLORADO/PRECIP/02JAN2020:1500/02JAN2020:1600/Ex15/"
 
