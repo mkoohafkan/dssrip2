@@ -79,7 +79,7 @@ test_that("DSS file close works", {
   tf2 <- tempfile(fileext = ".dss")
   tf3 <- tempfile(fileext = ".dss")
   tf4 <- tempfile(fileext = ".dss")
-  withr::defer(dss_close_all(), priority = "first")
+  withr::defer(try(dss_close_all(), silent = TRUE), priority = "first")
   withr::defer(unlink(c(tf1, tf2, tf3, tf4)), priority = "last")
 
   dss_create(tf1)
