@@ -30,6 +30,7 @@ test_that("dss_install_libs rejects unsupported library versions", {
 })
 
 test_that("dss_install_libs downloads the native library", {
+  skip("HEC Nexus Repository is currently offline")
   skip_if_offline(host = "www.hec.usace.army.mil")
   skip_on_os("mac")
   skip_if_not_installed("curl")
